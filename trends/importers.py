@@ -286,6 +286,7 @@ def racecards_to_races(path, fallback_date=None):
                 "trainer": U.pick(x, "trainer", "trainer_name", default=""),
                 "jockey": U.pick(x, "jockey", "jockey_name", default=""),
                 "form": str(U.pick(x, "form", default="") or ""),
+                "sire": U.pick(x, "sire", "sire_name", default="") or "",
             })
         out.append({
             "race_id": str(U.pick(r, "race_id", "id", default="") or ""),

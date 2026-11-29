@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Challenge plan · Racing Trends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ea;--panel:#fff;--ink:#15201b;--muted:#66716b;--line:#e3ded2;--turf:#0f4d33;--turf-2:#1b6b48;--turf-soft:#e3efe8;
+  --gold:#c9962b;--gold-soft:#f6ecd4;--red:#b2412e;--red-soft:#f7e3de;--chip:#efebe1;--radius:12px;
+  --shadow:0 1px 2px rgba(20,32,27,.06),0 4px 14px rgba(20,32,27,.05)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{background:var(--turf);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.bar{display:flex;align-items:center;gap:18px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;color:#fff;text-decoration:none}
+.brand i{display:inline-block;width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--gold) 0 25%,#fff 0 50%,var(--gold) 0 75%,#fff 0)}
+.tabs{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.tab{background:transparent;border:0;color:#cfe3d8;padding:8px 14px;border-radius:999px;font-weight:600;white-space:nowrap;text-decoration:none}
+.tab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tab.on{background:#fff;color:var(--turf)}
+h1{font-family:"Barlow Condensed",sans-serif;font-size:34px;text-transform:uppercase;letter-spacing:.4px;margin:22px 0 2px}
+h2{font-family:"Barlow Condensed",sans-serif;font-size:24px;text-transform:uppercase;letter-spacing:.4px;margin:24px 0 8px}
+.lead{color:var(--muted);max-width:860px;margin:0 0 16px}
+.panel{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+select,input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink)}
+input.num{width:86px}
+input.px{width:70px;text-align:center}
+button.b{border:0;border-radius:8px;padding:7px 12px;font-weight:600;background:var(--turf);color:#fff;cursor:pointer;font-size:13px}
+button.b.ghost{background:var(--chip);color:var(--ink)}
+button.b.red{background:var(--red-soft);color:var(--red)}
+button.b.sm{padding:5px 9px;font-size:12px}
+.seg{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--turf);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--chip);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.prog{height:12px;background:var(--chip);border-radius:999px;overflow:hidden;margin-top:12px;position:relative}
+.prog i{display:block;height:100%;background:var(--turf-2);border-radius:999px;transition:width .3s}
+.prog i.neg{background:var(--red)}
+.msg{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--turf-soft);font-weight:500}
+.msg.warn{background:var(--gold-soft)}.msg.bad{background:var(--red-soft)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.c,th.c{text-align:center}
+.horse{font-weight:700}
+.dim{color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted)}
+.tag{display:inline-block;border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.tag.a{background:var(--turf);color:#fff}.tag.b{background:var(--gold-soft);color:#7a5a12}.tag.c{background:var(--chip);color:var(--muted)}
+.check{font-size:12.5px;margin-top:3px}
+.check b{color:var(--red)}
+.stake{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;color:var(--turf)}
+.stake.off{color:var(--muted);font-size:14px;font-family:Inter,sans-serif;font-weight:500}
+.why{font-size:12px;color:var(--muted);margin-top:2px}
+.done td{opacity:.45}
+.rules li{margin:4px 0}
+.empty{padding:14px;color:var(--muted)}
+@media (max-width:760px){.hm{display:none}td,th{padding:6px 3px}input.px{width:58px}.stake{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="index.html"><i></i>Racing Trends</a>
+  <nav class="tabs"><a class="tab" href="index.html">Cards</a><a class="tab on" href="challenge.html">Challenge</a><a class="tab" href="ew.html">Each-way</a><a class="tab" href="share.html">Graphics</a></nav>
+</div></header>
+<main class="wrap">
+<h1>Challenge plan</h1>
+<p class="lead">Today's selections from every tested angle, with the stake to place next to each one. Enter the price you're offered and the stake is worked out
+from your balance and the target. Mark each bet as won or lost and the tracker keeps score. Everything is saved in this browser only.</p>
+
+<div class="panel">
+  <div class="row">
+    <div class="seg" id="mode"><button data-m="challenge">Challenge</button><button data-m="funded">Funded</button></div>
+    <label>Starting balance £<input class="num" id="start" type="number" min="1" step="1"></label>
+    <label>Profit target £<input class="num" id="target" type="number" min="0" step="1"></label>
+    <label>Max bet £<input class="num" id="maxs" type="number" min="1" step="0.5"></label>
+    <label>Min bet £<input class="num" id="mins" type="number" min="0.1" step="0.1"></label>
+    <label>Max loss £ <span class="dim" style="font-weight:400">(blank = none)</span><input class="num" id="maxloss" type="number" min="0" step="1" placeholder="none"></label>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="prog"><i id="bar"></i></div>
+  <div id="msg"></div>
+</div>
+
+<div class="panel">
+  <div class="row">
+    <label>Day<select id="day"></select></label>
+    <label>Show<select id="show"><option value="ab">Selections only</option><option value="all">Selections + race filters</option></select></label>
+    <span class="note" id="cardinfo"></span>
+  </div>
+</div>
+
+<h2>Selections</h2>
+<div class="panel" style="overflow-x:auto"><table id="sel"><thead><tr>
+  <th>Time</th><th>Horse</th><th>Angle and check</th><th class="c">Your price</th><th class="c">Stake</th><th class="c">Result</th>
+</tr></thead><tbody></tbody></table></div>
+
+<div id="filtersWrap">
+<h2>Race filters</h2>
+<p class="note">No horse is named for these: the angle is about where a runner sits in the betting, which the free cards can't see. Check the betting
+near the off and only bet if a runner matches exactly.</p>
+<div class="panel" style="overflow-x:auto"><table id="flt"><thead><tr>
+  <th>Time</th><th>Race</th><th>What to look for</th><th class="c">Price</th><th class="c">Stake</th><th class="c">Result</th>
+</tr></thead><tbody></tbody></table></div>
+</div>
+
+<h2>Bet log</h2>
+<div class="panel" style="overflow-x:auto"><table id="log"><thead><tr>
+  <th>Date</th><th>Horse</th><th class="hm">Angle</th><th class="c">Price</th><th class="c">Stake</th><th class="c">Result</th><th class="c">P/L</th><th></th>
+</tr></thead><tbody></tbody></table>
+  <div class="row" style="margin-top:10px"><button class="b ghost sm" id="addManual">Add a bet by hand</button><button class="b red sm" id="reset">Start a new challenge</button></div>
+</div>
+
+<h2>How the staking works</h2>
+<div class="panel rules"><ul>
+  <li><b>Challenge mode:</b> each bet is staked to reach the target in one winner, capped at the max bet. Far from the target that means the full £5 every time.
+    Close to the target the stake drops to just what's needed, so you don't risk more than you have to.</li>
+  <li><b>Never shrink stakes after losses.</b> With no edge, small stakes let the bookmaker's margin grind you down. In simulations, £1 bets passed about 2% of
+    the time, while £5 bets at 3/1 to 12/1 passed about 57–60% (with no max-loss limit).</li>
+  <li><b>Best price range: about 3/1 to 12/1.</b> Below 2/1 the stake column warns you, because it takes too many winners. Above 20/1 most angles lose.</li>
+  <li><b>Funded mode:</b> no target, so every bet is the flat max stake. Withdraw whenever you're in profit — with no proven edge, profit left in the account tends to drift back.</li>
+  <li><b>Be honest with yourself:</b> these angles were measured at Betfair SP and some are small samples. Your app's prices may be worse. Treat the entry fee as spent.</li>
+</ul></div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const LS="rt_challenge_v1";
+const fmt=n=>(n<0?"−£":"£")+Math.abs(n).toFixed(2);
+const todayISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const nice=iso=>new Date(iso+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+
+// ---------- saved state
+let S;
+try{S=JSON.parse(localStorage.getItem(LS))}catch(e){S=null}
+S=Object.assign({mode:"challenge",start:100,target:40,maxs:5,mins:1,maxloss:"",bets:[],prices:{}},S||{});
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+// ---------- odds
+function dec(v){
+  if(v==null)return null; v=String(v).trim().toLowerCase(); if(!v)return null;
+  if(v==="evs"||v==="evens"||v==="ev")return 2;
+  const f=v.match(/^(\d+(?:\.\d+)?)\s*[\/\-]\s*(\d+(?:\.\d+)?)$/); if(f)return 1+(+f[1])/(+f[2]);
+  const d=parseFloat(v); return d>1?d:null;
+}
+const fracTxt=d=>{const t=[[1.25,"1/4"],[1.33,"1/3"],[1.5,"1/2"],[1.67,"4/6"],[2,"evs"],[2.5,"6/4"],[3,"2/1"],[3.5,"5/2"],[4,"3/1"],[4.5,"7/2"],[5,"4/1"],[6,"5/1"],[7,"6/1"],[9,"8/1"],[11,"10/1"],[13,"12/1"],[17,"16/1"],[21,"20/1"]];let b=t[0];for(const x of t)if(Math.abs(x[0]-d)<Math.abs(b[0]-d))b=x;return b[1]};
+
+// ---------- balance & stakes
+function ledger(){
+  let pl=0,w=0,l=0,n=0,low=0;
+  for(const b of S.bets){ if(b.res==="won"){pl+=b.stake*(b.odds-1);w++;n++} else if(b.res==="lost"){pl-=b.stake;l++;n++} low=Math.min(low,pl); }
+  return {pl,w,l,n,low,bal:S.start+pl};
+}
+function stakeFor(odds){
+  const L=ledger(), max=+S.maxs, min=+S.mins;
+  if(!odds) return {txt:"enter price",cls:"off"};
+  let room=L.bal; if(S.maxloss!==""&&S.maxloss!=null) room=Math.min(room,+S.maxloss+L.pl);
+  if(room<min) return {txt:"no room left",cls:"off"};
+  let s=max, why="full stake";
+  if(S.mode==="challenge"){
+    const need=S.target-L.pl;
+    if(need<=0) return {txt:"target hit",cls:"off",why:"Stop betting — challenge passed"};
+    const exact=Math.ceil(need/(odds-1)*10)/10;
+    if(exact<max){ s=Math.max(min,exact); why=`just enough to reach the target`; }
+  }
+  s=Math.min(s,room,max); s=Math.max(Math.round(s*10)/10,min);
+  let warn="";
+  if(odds<2) warn="Under evens: it takes many winners to reach £"+S.target+" — consider skipping";
+  else if(odds>21) warn="Over 20/1: most angles lose at these prices";
+  return {txt:"£"+s.toFixed(2),val:s,why,warn};
+}
+
+// ---------- name matching
+const norm=s=>(s||"").toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+function person(name,surname,initials){
+  const t=norm(name).split(" ").filter(x=>x&&!["sir","mr","mrs","ms","miss","bt","jnr","snr"].includes(x));
+  if(!t.length||t[t.length-1]!==surname)return false;
+  if(!initials)return true;
+  return t.length===1||initials.includes(t[0][0]);
+}
+const lastPos=form=>{const f=(form||"").replace(/[^0-9a-z]/gi,""); return f?f.slice(-1).toUpperCase():null};
+
+// ---------- angles (all measured 2016-2026 at Betfair SP after 5% commission unless stated)
+const ANGLES=[
+ {id:"jb",tier:"a",name:"James Bowen in a handicap chase",
+  rec:"933 runs · +28% / +16% / +35% (2016-20 / 21-23 / 24-26) · profitable at SP too",
+  test:(r,x)=>r.type==="chase"&&r.hcap&&person(x.jockey,"bowen","j"),check:"Skip if bigger than 20/1"},
+ {id:"sy",tier:"a",name:"Small yard: Hodgson / McNamara / Wainwright",
+  rec:"785 runs up to 20/1 · +58% / +35% / +54% · small sample, expect much less",
+  test:(r,x)=>person(x.trainer,"hodgson","s")||person(x.trainer,"mcnamara","e")||person(x.trainer,"wainwright","j"),check:"<b>Skip if bigger than 20/1</b> — loses at bigger prices"},
+ {id:"po",tier:"b",name:"Prescott / Osborne: AW handicap, Nov–Mar",
+  rec:"First-time handicapper stepped up in trip: Prescott 5/17, Osborne 9/50 · about +100% at SP · win only, places rarely",
+  test:(r,x,dt)=>r.surface==="aw"&&r.hcap&&[11,12,1,2,3].includes(+dt.slice(5,7))&&(person(x.trainer,"prescott",null)||person(x.trainer,"osborne","j")),
+  check:"<b>Only if</b> it's the horse's first handicap and it's stepping up in trip (check its form on Racing Post)"},
+ {id:"cu",tier:"b",name:"Non-handicap chase, unplaced last time",
+  rec:"1,028 runs · +8% / +22% / +6%",
+  test:(r,x)=>r.type==="chase"&&!r.hcap&&(()=>{const p=lastPos(x.form);return p&&(/[4-9]/.test(p)||p==="0")})(),check:"<b>Only if 2nd favourite</b> near the off"},
+ {id:"ap",tier:"b",name:"AW non-handicap, raced prominently last time",
+  rec:"1,653 runs · +7% / +1% / +4%",
+  test:(r,x)=>r.surface==="aw"&&!r.hcap&&x.profile&&x.profile.recent&&x.profile.recent[0]==="P",check:"<b>Only if 2nd favourite</b> near the off"},
+ {id:"hh",tier:"b",name:"Handicap hurdle, aged 8 or older",
+  rec:"6,445 runs · +3% / +4% / +2% · small but steady",
+  test:(r,x)=>r.type==="hurdle"&&r.hcap&&x.age>=8,check:"<b>Only if 4th–6th in the betting</b> near the off"},
+ {id:"ldv",tier:"b",name:"Lope de Vega on firm / good to firm",
+  rec:"877 runs up to 20/1 · +26% / +7% / +22%",
+  test:(r,x)=>x.sire&&/lope de vega/i.test(x.sire)&&r.surface!=="aw"&&/firm/i.test(r.going||"")&&!/soft/i.test(r.going||""),check:"<b>Skip if bigger than 20/1</b>"},
+];
+const FILTERS=[
+ {id:"f2",name:"Morning 2nd favourite, 11–14 runners",rec:"2,712 bets · +9% / +6% / +7%",
+  test:r=>r.runners.length>=11&&r.runners.length<=14,look:"Back the <b>2nd favourite if it's 2/1 to 7/2</b> (first show of the morning)"},
+ {id:"f3",name:"Morning 3rd favourite, 15+ runners",rec:"734 bets · +13% / +22% / +15%",
+  test:r=>r.runners.length>=15,look:"Back the <b>3rd favourite if it's 7/2 to 6/1</b> (first show of the morning)"},
+];
+
+// ---------- data
+let INDEX=null, CARD=null;
+async function getJSON(u){const r=await fetch(u+"?t="+Date.now());if(!r.ok)throw new Error(u);return r.json()}
+async function init(){
+  for(const k of ["start","target","maxs","mins","maxloss"]){ const e=$("#"+k); e.value=S[k]; e.oninput=()=>{S[k]=e.value===""?"":+e.value; save(); renderAll();}; }
+  document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();renderAll()});
+  $("#show").onchange=renderSel;
+  $("#reset").onclick=()=>{ if(confirm("Clear the bet log and start a new challenge?")){S.bets=[];S.prices={};save();renderAll();} };
+  $("#addManual").onclick=()=>{
+    const horse=prompt("Horse name?"); if(!horse)return;
+    const odds=dec(prompt("Price taken (e.g. 5/1 or 6.0)?")); if(!odds)return alert("Couldn't read that price");
+    const stake=parseFloat(prompt("Stake £?", stakeFor(odds).val||S.maxs)); if(!(stake>0))return;
+    const res=(prompt("Result: won, lost or open?","open")||"open").toLowerCase();
+    S.bets.push({id:"m"+Date.now(),date:todayISO(),horse,angle:"Manual",odds,stake,res:["won","lost"].includes(res)?res:"open"}); save(); renderAll();
+  };
+  try{ INDEX=await getJSON("data/index.json"); }catch(e){ INDEX={dates:[]}; }
+  const t=todayISO(); const dates=[...new Set([t,...INDEX.dates.map(d=>d.date)])].filter(d=>d>=t).sort();
+  $("#day").innerHTML=dates.map(d=>`<option value="${d}">${d===t?"Today · ":""}${nice(d)}</option>`).join("");
+  $("#day").onchange=loadDay;
+  await loadDay();
+}
+async function loadDay(){
+  const d=$("#day").value;
+  try{ CARD=await getJSON(`data/cards/${d}.json`); $("#cardinfo").textContent=CARD.generated?`Cards updated ${CARD.generated}`:""; }
+  catch(e){ CARD=null; $("#cardinfo").textContent="No cards for this day yet"; }
+  renderAll();
+}
+
+function races(){
+  if(!CARD)return [];
+  const out=[]; for(const m of CARD.meetings||[]) for(const r of m.races||[]) out.push(Object.assign({course:m.course},r));
+  return out.sort((a,b)=>(a.off||"").localeCompare(b.off||""));
+}
+function betKey(day,r,horse,angle){return [day,r.off,r.course,horse,angle].join("|")}
+function logged(k){return S.bets.find(b=>b.id===k)}
+
+function priceCell(k){ const v=S.prices[k]||""; return `<input class="px" data-k="${k}" value="${v}" placeholder="5/1">`; }
+function stakeCell(k){
+  const b=logged(k); if(b) return `<span class="stake">£${b.stake.toFixed(2)}</span><div class="why">@ ${fracTxt(b.odds)}</div>`;
+  const st=stakeFor(dec(S.prices[k]));
+  return `<span class="stake ${st.cls||""}">${st.txt}</span>${st.why?`<div class="why">${st.why}</div>`:""}${st.warn?`<div class="why" style="color:var(--red)">${st.warn}</div>`:""}`;
+}
+function resCell(k){
+  const b=logged(k);
+  if(b) return `<span class="tag ${b.res==="won"?"a":b.res==="lost"?"c":"b"}">${b.res}</span>`;
+  return `<button class="b sm" data-act="won" data-k="${k}">Won</button> <button class="b ghost sm" data-act="lost" data-k="${k}">Lost</button> <button class="b ghost sm" data-act="open" data-k="${k}" title="Placed, result not in yet">Placed</button>`;
+}
+
+function renderSel(){
+  const day=$("#day").value, rs=races(), rows=[];
+  for(const r of rs) for(const x of r.runners||[]) for(const a of ANGLES){
+    let ok=false; try{ok=a.test(r,x,day)}catch(e){}
+    if(ok) rows.push({r,x,a});
+  }
+  rows.sort((p,q)=>(p.a.tier+p.r.off).localeCompare(q.a.tier+q.r.off));
+  $("#sel tbody").innerHTML = rows.length? rows.map(({r,x,a})=>{
+    const k=betKey(day,r,x.horse,a.id), b=logged(k);
+    return `<tr class="${b?"done":""}"><td><b>${r.off}</b><div class="note">${r.course}</div></td>
+      <td><span class="horse">${x.number?x.number+". ":""}${x.horse}</span><div class="note">${x.trainer||""}${x.jockey?" · "+x.jockey:""}</div>
+        <div class="note">${x.age?x.age+"yo · ":""}form ${x.form||"–"} · ${r.runners.length} runners</div></td>
+      <td><span class="tag ${a.tier}">${a.tier==="a"?"BET":"CHECK"}</span> <b>${a.name}</b><div class="check">${a.check}</div><div class="why">${a.rec}</div></td>
+      <td class="c">${b?"":priceCell(k)}</td><td class="c">${stakeCell(k)}</td><td class="c" style="white-space:nowrap">${resCell(k)}</td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="empty">${CARD?"No horse qualifies for an angle on this day's cards.":"Cards not available for this day yet."}</td></tr>`;
+
+  const showF=$("#show").value==="all"; $("#filtersWrap").style.display=showF?"":"none";
+  if(showF){
+    const fr=[]; for(const r of rs) for(const f of FILTERS) if(f.test(r)) fr.push({r,f});
+    $("#flt tbody").innerHTML = fr.length? fr.map(({r,f})=>{
+      const k=betKey(day,r,"race",f.id), b=logged(k);
+      return `<tr class="${b?"done":""}"><td><b>${r.off}</b><div class="note">${r.course}</div></td>
+        <td>${r.race_name}<div class="note">${r.runners.length} runners${r.hcap?" · handicap":""}</div></td>
+        <td><b>${f.name}</b><div class="check">${f.look}</div><div class="why">${f.rec}</div></td>
+        <td class="c">${b?"":priceCell(k)}</td><td class="c">${stakeCell(k)}</td><td class="c" style="white-space:nowrap">${resCell(k)}</td></tr>`;
+    }).join("") : `<tr><td colspan="6" class="empty">No races match today.</td></tr>`;
+  }
+  wire();
+}
+
+function wire(){
+  document.querySelectorAll("input.px").forEach(e=>e.oninput=()=>{ S.prices[e.dataset.k]=e.value; save();
+    const td=e.closest("tr").querySelector("td:nth-child(5)"); td.innerHTML=stakeCell(e.dataset.k); });
+  document.querySelectorAll("button[data-act]").forEach(btn=>btn.onclick=()=>{
+    const k=btn.dataset.k, odds=dec(S.prices[k]);
+    if(!odds) return alert("Enter the price you took first.");
+    const st=stakeFor(odds); if(!st.val) return alert(st.txt);
+    const [date,off,course,horse,angle]=k.split("|");
+    const label=horse==="race"?prompt("Which horse did you back?")||"(race filter)":horse;
+    const aName=(ANGLES.find(a=>a.id===angle)||FILTERS.find(f=>f.id===angle)||{name:angle}).name;
+    S.bets.push({id:k,date,off,course,horse:label,angle:aName,odds,stake:st.val,res:btn.dataset.act}); save(); renderAll();
+  });
+}
+
+function renderLog(){
+  const bs=[...S.bets].reverse();
+  $("#log tbody").innerHTML = bs.length? bs.map(b=>{
+    const pl=b.res==="won"?b.stake*(b.odds-1):b.res==="lost"?-b.stake:0;
+    return `<tr><td>${nice(b.date)}${b.off?"<div class='note'>"+b.off+" "+(b.course||"")+"</div>":""}</td><td class="horse">${b.horse}</td><td class="hm note">${b.angle}</td>
+      <td class="c">${fracTxt(b.odds)}<div class="note">${b.odds.toFixed(2)}</div></td><td class="c">£${b.stake.toFixed(2)}</td>
+      <td class="c"><select data-i="${b.id}" class="res"><option ${b.res==="open"?"selected":""}>open</option><option ${b.res==="won"?"selected":""}>won</option><option ${b.res==="lost"?"selected":""}>lost</option></select></td>
+      <td class="c" style="font-weight:700;color:${pl>0?"var(--turf)":pl<0?"var(--red)":"inherit"}">${b.res==="open"?"–":fmt(pl)}</td>
+      <td><button class="b ghost sm" data-del="${b.id}">✕</button></td></tr>`}).join("")
+    : `<tr><td colspan="8" class="empty">No bets logged yet.</td></tr>`;
+  document.querySelectorAll("select.res").forEach(s=>s.onchange=()=>{const b=S.bets.find(x=>x.id===s.dataset.i); b.res=s.value; save(); renderAll();});
+  document.querySelectorAll("button[data-del]").forEach(x=>x.onclick=()=>{S.bets=S.bets.filter(b=>b.id!==x.dataset.del); save(); renderAll();});
+}
+
+function renderStats(){
+  document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
+  $("#target").disabled=S.mode==="funded";
+  const L=ledger(), open=S.bets.filter(b=>b.res==="open");
+  const need=S.target-L.pl;
+  const items=[["Balance",fmt(L.bal)],["Profit",fmt(L.pl)],
+    S.mode==="challenge"?["Still needed",need>0?fmt(need):"Passed ✓"]:["Withdrawable",L.pl>0?fmt(L.pl):"£0.00"],
+    ["Bets settled",`${L.n} <span style="font-size:15px">(${L.w}W ${L.l}L)</span>`],["Open bets",open.length]];
+  if(S.maxloss!==""&&S.maxloss!=null) items.push(["Loss room left",fmt(+S.maxloss+L.pl)]);
+  $("#stats").innerHTML=items.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+  const pct=S.mode==="challenge"?Math.max(0,Math.min(100,100*L.pl/S.target)):0;
+  $("#bar").style.width=(S.mode==="challenge"?(L.pl>=0?pct:Math.min(100,100*-L.pl/(S.maxloss||S.start))):0)+"%";
+  $("#bar").className=L.pl<0?"neg":"";
+  let m="",cls="";
+  if(S.mode==="challenge"){
+    if(need<=0){m=`Target reached. Stop betting on this account and claim your funded account.`;}
+    else if(S.maxloss!==""&&S.maxloss!=null&&+S.maxloss+L.pl<S.mins){m="Max loss reached — this challenge has failed. Don't chase it with another one straight away.";cls="bad";}
+    else if(L.bal<S.mins){m="Balance too low to bet — this challenge has failed.";cls="bad";}
+    else {m=`Need ${fmt(need)}. At £${(+S.maxs).toFixed(2)} a bet that's one winner at ${fracTxt(1+need/S.maxs)} or bigger, or a few winners at around 3/1.`; if(L.pl<-20)cls="warn";}
+  } else {
+    m=L.pl>0?`You're ${fmt(L.pl)} up — withdraw it if your account allows. Profit left in tends to drift back.`:"Flat stakes at the max bet. Withdraw whenever you're in profit.";
+  }
+  $("#msg").innerHTML=`<div class="msg ${cls}">${m}</div>`;
+}
+
+function renderAll(){ renderStats(); renderSel(); renderLog(); }
+init();
+</script>
+</body>
+</html>
