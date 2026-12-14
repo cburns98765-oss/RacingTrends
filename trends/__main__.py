@@ -13,7 +13,7 @@ import os
 from collections import defaultdict
 from datetime import datetime, timezone
 
-from . import engine, formtrends, importers, profiles
+from . import engine, formtrends, importers, profiles, shortlist
 from . import util as U
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -87,6 +87,7 @@ def cmd_cards(args):
                 by_date[race["date"]].append(race)
     os.makedirs(CARDS, exist_ok=True)
     prof = profiles.load(PROFILES)
+    archive = shortlist.Archive(hist, CARDS)
     for d, races in by_date.items():
         path = os.path.join(CARDS, f"{d}.json")
         old = _load(path, {}).get("results", {})
@@ -100,6 +101,7 @@ def cmd_cards(args):
                          for (c, reg), rs in sorted(meetings.items(), key=lambda kv: (kv[0][1] != "gb", kv[0][0]))],
         }
         _save(path, doc)
+        archive.publish(doc)
         with_trends = sum(1 for a in analysed if a["summary"]["n"] >= engine.MIN_TRENDS)
         print(f"cards {d}: {len(analysed)} races, {with_trends} with {engine.MIN_TRENDS}+ renewals")
     _write_index()
@@ -108,6 +110,7 @@ def cmd_cards(args):
 def cmd_settle(args):
     paths = _expand(args.files)
     new = importers.results_csv_to_races(paths)
+    shortlist.record(paths, CARDS)
     hist = importers.read_history(args.history)
     merged, added = importers.merge(hist, new)
     importers.write_history(args.history, merged)
@@ -246,10 +249,11 @@ def cmd_bundle(args):
     """Inline all JSON into one HTML file (for previews and offline use)."""
     blob = {"index": _load(os.path.join(SITE, "data", "index.json"), {}),
             "performance": _load(os.path.join(SITE, "data", "performance.json"), {}),
-            "cards": {}}
+            "cards": {}, "shortlists": {}}
     for p in glob.glob(os.path.join(CARDS, "*.json")):
         d = _load(p, {})
         blob["cards"][d.get("date")] = d
+        blob["shortlists"][d.get("date")] = _load(os.path.join(SITE, "data", "shortlists", os.path.basename(p)), None)
     with open(os.path.join(SITE, "index.html"), encoding="utf-8") as fh:
         html = fh.read()
     tag = "<script>window.__BUNDLE__=" + json.dumps(blob, separators=(",", ":")).replace("</", "<\\/") + ";</script>"

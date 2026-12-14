@@ -139,6 +139,14 @@ tr.won .horse::after{content:" ✓ won";color:var(--gold);font-size:12px}
 .track{height:12px;background:#efebe1;border-radius:6px;overflow:hidden}
 .track i{display:block;height:100%;background:var(--turf);border-radius:6px}
 footer{color:var(--muted);font-size:12px;padding:30px 0 50px}
+.sample{padding:14px 16px}
+.sampleTitle,.candidate,.pairs{display:flex;align-items:center;gap:14px}
+.candidate{justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 0;border-top:1px solid var(--line);margin-top:8px}
+.candidate strong{margin-left:6px;font-size:16px}
+.sample summary{color:var(--turf);font-weight:600;cursor:pointer;padding:10px 0 2px}
+.pairs{align-items:start;flex-wrap:wrap;margin:16px 0}
+.pairs>div{flex:1 1 330px;min-width:0;overflow:auto;background:#faf9f5;border-radius:8px;padding:12px}
+.pairs ul{list-style:none;padding:0}
 </style>
 </head>
 <body>
@@ -151,7 +159,7 @@ footer{color:var(--muted);font-size:12px;padding:30px 0 50px}
 </header>
 
 <main class="wrap" id="app"></main>
-<footer class="wrap">Past-renewal trends for UK &amp; Irish racing. Renewals are the closest race of the same type, surface, distance, class band and handicap status at the same course within ±45 days of this date in each previous season (up to 10). Runners are scored only when 3+ renewals exist. Not betting advice.</footer>
+<footer class="wrap">Past-renewal trends for UK &amp; Irish racing. On the original racecards, renewals are the closest race of the same type, surface, distance, class band and handicap status at the same course within ±45 days of this date in each previous season (up to 10). Runners are scored only when 3+ renewals exist. Not betting advice.</footer>
 
 <!--BUNDLE-->
 <script>
@@ -172,6 +180,7 @@ async function getJSON(path){
   if (window.__BUNDLE__){
     if (path === "data/index.json") return window.__BUNDLE__.index;
     if (path === "data/performance.json") return window.__BUNDLE__.performance;
+    if(path.startsWith("data/shortlists/")) return window.__BUNDLE__.shortlists?.[path.slice(-15,-5)];
     const m = path.match(/cards\/(.+)\.json/); return m ? window.__BUNDLE__.cards[m[1]] : null;
   }
   const r = await fetch(path + "?v=" + Date.now()); return r.ok ? r.json() : null;
@@ -190,8 +199,11 @@ function renderTabs(){
   const t = todayISO(), tm = addDays(t, 1);
   const dates = S.index.dates.map(d => d.date);
   const past = dates.filter(d => d !== t && d !== tm).reverse();
+  const short=S.view.startsWith("shortlist-");
+  const chosen=dates.includes(S.view)?S.view:t;
   let h = `<button class="tab ${S.view===t?"on":""}" data-v="${t}">Today</button>
-           <button class="tab ${S.view===tm?"on":""}" data-v="${tm}">Tomorrow</button>`;
+           <button class="tab ${S.view===tm?"on":""}" data-v="${tm}">Tomorrow</button>
+           <button class="tab ${short?"on":""}" data-v="shortlist-${chosen}">Shortlist</button>`;
   if (past.length) h += `<select class="tab ${past.includes(S.view)?"on":""}" id="past"><option value="">Past days</option>${past.map(d=>`<option value="${d}" ${d===S.view?"selected":""}>${nice(d)}</option>`).join("")}</select>`;
   h += `<button class="tab ${S.view==="perf"?"on":""}" data-v="perf">Performance</button><a class="tab" href="challenge.html" style="text-decoration:none">Challenge</a><a class="tab" href="ew.html" style="text-decoration:none">Each-way</a><a class="tab" href="share.html" style="text-decoration:none">Graphics</a>`;
   $("#tabs").innerHTML = h;
@@ -201,6 +213,7 @@ function renderTabs(){
 
 async function render(){
   renderTabs();
+  if (/^shortlist-\d{4}-\d{2}-\d{2}$/.test(S.view)) return renderShort(S.view.slice(10));
   if (S.view === "perf") return renderPerf();
   if (!(S.view in S.cards)) S.cards[S.view] = await getJSON(`data/cards/${S.view}.json`);
   const doc = S.cards[S.view];
@@ -237,6 +250,67 @@ async function render(){
     const id = el.parentElement.dataset.id; el.parentElement.classList.toggle("open");
     S.open.has(id) ? S.open.delete(id) : S.open.add(id);
   });
+}
+
+function evidence(label,p) {
+  const rows = p.stats.map(([age,w,r,iv])=>`<tr><td>${age}yo</td><td>${w} / ${p.n}</td><td>${r} / ${p.total}</td><td class="num ${iv>1?'pos':''}">${iv.toFixed(2)}×</td></tr>`).join("");
+  const rules = Object.entries(p.rules).map(([key,[a,b,n]]) =>
+    `<li>${({runs:'Runs in 60 days',days:'Days off',last:'Last finish'})[key]} · <b>${a===b?a:a+'–'+b}</b> · ${n}/${p.n} winners</li>`).join("");
+  return `<div><h3>${label} · ${p.n} races</h3>
+    ${p.reason?esc(p.reason):`<strong>Age ${p.ages.join(' or ')} · OR ${p.band.join('–')}</strong>`}
+    <ul>${rules}</ul>
+    ${rows?`<table><thead><tr><th>Age</th><th>Wins</th><th>Runners</th><th class="num">Share ratio</th></tr></thead><tbody>${rows}</tbody></table>`:''}</div>`;
+}
+
+function shortRace(r,z,result) {
+  const list=z.field.filter(v=>v.status!=='Pass');
+  const badge=v=>`<span class="pill ${v.status==='Match'?'n':'tie'}">${v.status==='Watch'?'Pace watch':v.status==='Near'?'Within 3lb':v.status}</span>`;
+  const mark=v=>v.change==null?'No winning OR recorded':`Won off ${v.old} · ${v.change>0?'+':''}${v.change}lb${v.change<=-7?' · Check for decline':''}`;
+  const facts=v=>`${v.age??'–'}yo · OR ${v.mark??'–'} · ${v.runs??'–'} runs in 60 days · ${v.days??'–'} days off · Last finish ${v.last??'–'}${v.estimated?' (activity estimated)':''}`;
+  return `<article class="race sample">
+    <div class="sampleTitle"><strong class="off">${esc(r.off)}</strong><div><b>${esc(r.course)}</b> · ${esc(distTxt(r))} · ${esc(z.restriction)}yo · OR limit ${z.limit??'–'}${z.assumed?' (conditions inferred)':''}<div class="dim">${esc(r.race_name)}</div></div></div>
+    ${list.map(v=>`<div class="candidate"><div>${badge(v)} <strong>${esc(v.horse)}</strong> ${v.pace?' · Lone pace candidate':''}</div><div>${facts(v)}<br><span class="${v.change<=-7?'neg':'dim'}">${mark(v)}</span></div></div>`).join('') || '<p>No selection</p>'}
+    ${result?.winner?`<p>Recorded winner · <b>${esc(result.winner)}</b></p>`:''}
+    <details><summary>${z.exact.reason?'Comparable races':'Same-title renewals'} · See evidence and all ${z.field.length} runners</summary>
+    <div class="pairs">${evidence('Same-title renewals',z.exact)}${evidence('Comparable',z.wider)}</div>
+    <p class="dim">Share ratio divides the share of winners by the share of runners. Above 1 means the age won more often than its representation.${z.proxy?' '+z.proxy+' races used the top rating as a proxy.':''}
+    ${z.bias!=null?'Front-runners won '+z.front+' from '+z.led+' starts · '+z.bias.toFixed(2)+'× representation.':''}</p>
+    <div style="overflow:auto"><table><thead><tr><th>Horse</th><th>Age / OR</th><th>Runs / days / finish</th><th>Winning mark</th><th>Recent style</th><th>Same title</th><th>Comparable</th></tr></thead><tbody>
+    ${z.field.map(v=>`<tr><td><b>${esc(v.horse)}</b></td><td>${v.age??'–'} / ${v.mark??'–'}</td><td>${v.runs??'–'} / ${v.days??'–'} / ${v.last??'–'}${v.estimated?' *':''}</td><td class="${v.change<=-7?'neg':''}">${mark(v)}</td><td>${esc(v.styles)||'–'}</td><td>${esc(v.exact)}</td><td>${esc(v.wider)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="dim">* Includes declarations. F led, P prominent, M midfield, H held up. A dash means unknown. Styles can lag results.</p></details></article>`;
+}
+
+async function renderShort(date){
+  const view=S.view;
+  $("#sub").textContent=nice(date)+' · Handicap shortlist';
+  $("#app").textContent='Checking cards…';
+  const [doc,data]=await Promise.all(['cards','shortlists'].map(k=>getJSON('data/'+k+'/'+date+'.json').catch(()=>null)));
+  if(S.view!==view)return;
+  const dates=S.index.dates.map(x=>x.date).reverse();
+  const nav=`<div class="toolbar"><div class="chips">${[todayISO(),addDays(todayISO(),1)].map((d,i)=>`<button class="chip ${date===d?'on':''}" data-day="${d}">${i?'Tomorrow':'Today'}</button>`).join('')}</div>
+    <select class="chip" aria-label="Shortlist date" id="shortDate">${[...new Set([date,...dates])].map(d=>`<option value="${esc(d)}">${nice(d)}</option>`).join('')}</select>
+    <div class="spacer"></div><a href="#${date}">Full racecards</a></div>`;
+  $("#app").innerHTML=nav+'<div id="findings"></div>';
+  $("#shortDate").onchange=e=>location.hash='shortlist-'+e.target.value;
+  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>location.hash='shortlist-'+b.dataset.day);
+  if(!doc||!data||doc.generated!==data.generated){
+    $("#findings").textContent="No matching shortlist has been generated for this card yet.";return;
+  }
+  $("#sub").textContent+=' · '+doc.generated;
+  const races=doc.meetings.flatMap(m=>m.races).filter(r=>data.races[r.race_id]).sort((a,b)=>a.off.localeCompare(b.off));
+  const count=k=>races.reduce((n,r)=>n+data.races[r.race_id].field.filter(v=>v.status===k).length,0);
+  $("#findings").innerHTML=`<div class="toolbar"><strong>${count('Match')} matches · ${count('Near')} within 3lb · ${count('Watch')} pace watches</strong>
+    <div class="spacer"></div><label class="toggle"><input id="passes" type="checkbox">Include races with no selection</label></div>
+    <p class="dim">Experimental · Same-title renewals first, then comparable handicaps. Activity can be incomplete. Prices and connections are excluded.</p>
+    <details style="margin:12px 0"><summary style="cursor:pointer">How the shortlist works</summary>
+    <p>We compare handicaps at the same course, surface, race type, class, age restriction and rating ceiling, within 0.4f on the Flat or 1f over jumps. Missing card conditions are estimated from the field. Irish races with no historical ceiling can use a top rating within 3lb.</p>
+    <p>We try at least three same-title renewals first, then at least 20 comparable races if the first sample has no clear profile. Each leading age must outperform its share of runners. The rating band spans up to 5lb. Runs, rest and any last-finish rule need support from two thirds of winners.</p>
+    <p>Within 3lb requires all other checks, including a known finish and confirmed activity. Pace watch flags a possible sole leader on the Flat. Winning marks include both turf and all-weather Flat handicaps. Check declines of 7lb or more. Matches appear before exceptions, then pace watches. The original Performance tab tracks the original score.</p></details>
+    <div id="slRows"></div>`;
+  function draw(){
+    $("#slRows").innerHTML=races.filter(r=>$("#passes").checked||data.races[r.race_id].field.some(v=>v.status!=='Pass')).map(r=>shortRace(r,data.races[r.race_id],doc.results?.[r.race_id])).join('')||'<div class="empty">No selections. Include passed races to see the checks.</div>';
+  }
+  $("#passes").onchange=draw;draw();
 }
 
 function topInfo(r){  // single best trend fit, or a tie

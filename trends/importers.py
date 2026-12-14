@@ -286,6 +286,7 @@ def racecards_to_races(path, fallback_date=None):
                 "trainer": U.pick(x, "trainer", "trainer_name", default=""),
                 "jockey": U.pick(x, "jockey", "jockey_name", default=""),
                 "form": str(U.pick(x, "form", default="") or ""),
+                "days": U.to_int(U.pick(x, "last_run", "days_since_last_run")),
                 "sire": U.pick(x, "sire", "sire_name", default="") or "",
             })
         out.append({
@@ -299,6 +300,8 @@ def racecards_to_races(path, fallback_date=None):
             "race_name": name,
             "type": U.race_type(U.pick(r, "type", "race_type"), name),
             "surface": U.surface(U.pick(r, "surface"), course, going),
+            "age_band": U.pick(r, "age_band", default=""),
+            "rating_band": U.pick(r, "rating_band", default=""),
             "class": U.race_class(U.pick(r, "race_class", "class")),
             "pattern": U.pattern_level(U.pick(r, "pattern"), name),
             "hcap": int(U.is_handicap(name)),
