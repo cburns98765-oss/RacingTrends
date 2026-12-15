@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greyhounds · Racing Trends</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#ffffff; --ink:#15201b; --muted:#66716b; --line:#e3ded2;
+  --turf:#0f4d33; --turf-2:#1b6b48; --turf-soft:#e3efe8; --gold:#c9962b; --gold-soft:#f6ecd4;
+  --red:#b2412e; --red-soft:#f7e3de; --chip:#efebe1;
+  --radius:12px; --shadow:0 1px 2px rgba(20,32,27,.06),0 4px 14px rgba(20,32,27,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* header */
+header{background:var(--turf);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.bar{display:flex;align-items:center;gap:18px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.brand i{display:inline-block;width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--gold) 0 25%,#fff 0 50%,var(--gold) 0 75%,#fff 0)}
+.tabs{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.tab{background:transparent;border:0;color:#cfe3d8;padding:8px 14px;border-radius:999px;font-weight:600;white-space:nowrap}
+.tab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tab.on{background:#fff;color:var(--turf)}
+a.tab,.brand{text-decoration:none}
+main{padding-bottom:48px!important}h1,h2,h3,p{margin:0}h1,h2{font-family:'Barlow Condensed',sans-serif;line-height:1.1}h1{font-size:40px}h2{font-size:26px;margin:24px 0 12px}h3{font-size:17px}
+.top,.row,.filters,summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top,summary{justify-content:space-between}.top{margin:26px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card,details{background:white;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.card{padding:18px}details{margin:7px 0;overflow:hidden}summary{padding:13px 16px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'+';color:var(--turf);font-weight:bold}details[open]>summary:after{content:'−'}
+summary:hover{background:#faf9f5}summary b{margin-right:auto}p,small,.dim,footer{color:#54625a}p{margin:7px 0;line-height:1.6}small,footer{font-size:12px}footer{margin-top:22px;line-height:1.8}
+button,select,input{border-radius:20px;background:white;border:1px solid var(--line);padding:9px 15px;font:inherit;font-weight:600;color:var(--turf)}
+button[aria-pressed=true]{background:var(--turf);color:white}.pill,.code{font-size:12px;font-weight:700;border-radius:7px;display:inline-block;padding:4px 9px;background:var(--chip)}
+.code{background:var(--turf);color:white}.yes{background:var(--turf-soft);color:var(--turf)}.watch{background:var(--gold-soft);color:#79540c}
+.pick{border-top:4px solid var(--gold)}.metric{font-size:24px;font-weight:700;margin-top:14px;color:var(--turf)}.inner{padding:2px 16px 15px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:#53655b}
+.trap{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:5px;font-weight:700;border:1px solid #0002}
+.t1{background:#bd2d24;color:white}.t2{background:#1c4db2;color:white}.t3{background:white}.t4{background:#171717;color:white}.t5{background:#ff922e}.t6{background:linear-gradient(90deg,#111 16%,white 16% 84%,#111 84%)}
+.jump{color:var(--turf);font-weight:600;display:inline-block;margin-top:10px}details{scroll-margin-top:80px}
+@media(max-width:710px){.grid{grid-template-columns:1fr}.wrap{padding:0 12px}.brand{font-size:20px}.bar{gap:6px}.tab{padding:7px 9px;font-size:13px}.top{margin-top:18px}summary{gap:6px;padding:12px;font-size:13px}.inner{padding:0 10px 12px}.filters{gap:5px}button,input,select{padding:8px 11px;font-size:13px}td,th{padding:7px 4px;font-size:12px}.pill{font-size:11px}}
+</style></head>
+<body><header><div class="wrap bar"><a href="./" class="brand"><i></i> Racing Trends</a><nav class="tabs"><a class="tab" href="./">Horses</a><a class="tab on" href="greyhounds.html">Greyhounds</a></nav></div></header>
+<main class="wrap">
+<div class="top"><h1>Greyhounds</h1><div class="filters"><button id="today">Today</button><button id="tomorrow">Tomorrow</button><input type="date" id="day" aria-label="Card date" min="2026-12-15"></div></div>
+<div id="cards" aria-live="polite">Checking racecards…</div>
+<h2>Paper record</h2>
+<div class="card" id="log" style="overflow:auto">Checking results…</div>
+<h2>Rules &amp; backtests</h2>
+<p>Both rules need five or six runners in an A, B, D or S grade. Every runner needs three graded times at this track and distance in the previous 90 days. The quickest average must beat the field median and the range of those three times must be at most 0.25 seconds when scaled to 450m.</p>
+<div class="grid">
+<section class="card"><h3><span class="code">A</span> Trap 6 sprint</h3><p>Trap 6 passes the speed test in a D grade up to 305m.</p><div class="metric">+11.84% ROI</div><p>140 wins from 439 priced selections · +£52.00</p><small>April 2022 – March 2026 · 3 unpriced<br>95% ROI interval −5.11% to +29.84%</small></section>
+<section class="card"><h3><span class="code">B</span> Speed &amp; draw</h3><p>The speed qualifier has the strongest positive trap record at this track and distance, with at least 100 starts.</p><div class="metric">+3.70% ROI</div><p>614 wins from 2,223 priced selections · +£82.25</p><small>January 2024 – March 2026<br>95% ROI interval −3.62% to +11.63%</small></section></div>
+<p>These historical UK tests cover more tracks than the daily cards. Both intervals include losses. Returns assume £1 per selection at Betfair SP with 2% commission on winnings. No bets are placed.</p>
+<details><summary><b>How to read the race breakdown</b></summary><div class="inner">
+<p><b>Best draw</b> compares wins to the expected number if every dog had an equal chance in each race. We divide the difference by starts plus 100 to reduce the effect of small samples. Only occupied traps with 100 or more starts count. A tie between qualifiers goes to the higher trap.</p>
+<p><b>Wide and quick</b> flags traps 5 and 6 when at least two of three comments indicate wide running and at least two indicate early pace.</p>
+<p><b>Bend risk</b> estimates the chance of a first-bend incident appearing in the result comments. It uses previous trouble, running lines, neighbouring traps and available pace figures. Neither this estimate nor the wide flag affects selections.</p>
+<p>Cards use the limited form lines printed by each track. Short histories, withdrawals and late changes can affect eligibility. A missing figure means there was insufficient information.</p></div></details>
+<footer>Track guides · <a href="https://monmoregreyhounds.com/racing/advance/races">Monmore</a> · <a href="https://romfordgreyhoundstadium.co.uk/racing/advance/races">Romford</a> · <a href="https://brightonandhovegreyhounds.co.uk/racing/advance/races">Hove</a><br>Historical statistics and model derived from <a href="https://doi.org/10.5281/zenodo.19842376">Mia L. Cobb, University of Melbourne (2026)</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Results and prices from Betfair SP.</footer>
+</main><script>const el=id=>document.getElementById(id)
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const trap=t=>'<span class="trap t'+t+'">'+t+'</span>'
+const uk=d=>d.toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'})
+const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/London'})
+const tomorrow=new Date(Date.parse(today)+86400000).toISOString().slice(0,10)
+const read=async file=>{
+ const r=await fetch('data/greyhounds/'+file+'.json',{cache:'no-store'})
+ if(!r.ok)throw Error()
+ return r.json()
+}
+const titles={A:'Trap 6 sprint',B:'Speed &amp; draw'}
+function race(r,i){
+ const ok=r.status==='Assessed'
+ const label=r.picks.length?'Qualified '+r.picks.map(p=>p.rule).join(' + '):ok?'No qualifier':r.status
+ let out='<details id="r'+i+'"><summary><strong>'+esc(r.time)+'</strong><b>'+esc(r.track)+' · R'+r.race+'</b><span>'+esc(r.grade)+' '+r.dist+'m</span><span class="pill '+(r.picks.length?'watch':ok?'yes':'')+'">'+esc(label)+'</span></summary><div class="inner">'
+ if(ok)out+='<p>'+(r.dogs.some(a=>a.steady)?'Speed test passed by '+r.dogs.filter(a=>a.steady).map(a=>'T'+a.trap).join(', ')+(r.picks.length?'.':' but neither draw rule qualifies.'):'No runner met both the speed and consistency requirements.')+'</p>'
+ else out+='<p>'+({'Incomplete form':'At least one runner has fewer than three comparable runs. Neither rule was tested.','Outside rules':'The grade or field size falls outside the rules.'}[r.status]||'Unable to verify this race from the guide.')+'</p>'
+ if(r.dogs.length)out+='<table><thead><tr><th>Trap</th><th>Runs</th><th>Avg (s)</th><th>Range / 450m</th><th>Bend risk</th></tr></thead><tbody>'+r.dogs.map(a=>'<tr><td>'+trap(a.trap)+(a.draw?' <span class="pill yes">Best draw</span>':'')+(a.wide?' <span class="pill watch">Wide and quick</span>':'')+'</td><td>'+a.count+'/3</td><td>'+(a.avg?.toFixed(3)??'—')+'</td><td>'+(a.spread?.toFixed(3)??'—')+'</td><td>'+(a.risk==null?'—':a.risk+'%')+'</td></tr>').join('')+'</tbody></table>'
+ return out+'<p><small>Form checked '+uk(new Date(r.checked))+' UK · Draw through '+r.through+'</small></p></div></details>'
+}
+function render(d){
+ const rs=d.races, picks=rs.flatMap((r,i)=>r.picks.map(p=>({p,r,i})))
+ let body='<small>Checked '+uk(new Date(d.checked))+' UK · Cards may change before the off</small><div class="row" style="margin-top:12px">'
+ for(const t of ['Monmore','Romford','Hove']){
+  const all=rs.filter(r=>r.track===t)
+  body+='<span class="pill '+(all.length?'yes':'')+'">'+t+' · '+(all.length?all.filter(r=>r.status==='Assessed').length+'/'+all.length+' assessed':'No guide loaded')+'</span>'
+ }
+ body+='</div><h2>'+(d.date>today?'Provisional selections':'Paper selections')+' · '+picks.length+'</h2>'
+ body+=picks.length?'<div class="grid">'+picks.map(({p,r,i})=>{
+ const a=r.dogs.find(a=>a.trap===p.trap)
+ return '<article class="card pick"><div class="row"><span class="code">'+p.rule+'</span><b>'+titles[p.rule]+'</b></div><p>'+esc(r.time+' '+r.track+' · '+r.grade+' '+r.dist+'m')+'</p><h3>'+trap(p.trap)+' '+esc(p.name)+'</h3><p>Fastest average '+a.avg.toFixed(3)+'s · Scaled range '+a.spread.toFixed(3)+'s</p><a class="jump" href="#r'+i+'">View race breakdown →</a></article>'
+ }).join('')+'</div>':'<div class="card">'+(rs.some(r=>r.status==='Assessed')?'No qualifiers in the races assessed.':'No races with sufficient form yet.')+'</div>'
+ if(rs.length)body+='<h2>Racecards · '+rs.length+'</h2><div class="filters"><select id="track" aria-label="Track"><option value="">All tracks</option>'+[...new Set(rs.map(r=>r.track))].map(t=>'<option>'+esc(t)+'</option>').join('')+'</select><label><input id="complete" type="checkbox"> Assessed only</label></div><div id="list"></div>'
+ el('cards').innerHTML=body
+ if(!rs.length)return
+ function filter(){
+ el('list').innerHTML=rs.map((r,i)=>(!el('track').value||el('track').value===r.track)&&(!el('complete').checked||r.status==='Assessed')?race(r,i):'').join('')||'<p>No races match these filters.</p>'
+ }
+ el('track').onchange=el('complete').onchange=filter
+ filter()
+ document.querySelectorAll('.jump').forEach(a=>{a.onclick=()=>{el('track').value='';filter();document.querySelector(a.hash).open=true}})
+}
+async function show(day){
+ if(!day)return
+ el('day').value=day
+ el('today').setAttribute('aria-pressed',day===today)
+ el('tomorrow').setAttribute('aria-pressed',day===tomorrow)
+ el('cards').textContent='Checking racecards…'
+ try{
+ const d=await read(day)
+ if(d.date!==day)throw Error()
+ if(el('day').value===day)render(d)
+ }catch{if(el('day').value===day)el('cards').textContent='No card available for this date. Check again after the next update.'}
+}
+el('today').onclick=()=>show(today)
+el('tomorrow').onclick=()=>show(tomorrow)
+el('day').max=tomorrow
+el('day').onchange=e=>show(e.target.value)
+show(today)
+read('paper').then(rows=>{
+ const money=n=>(n<0?'−':'+')+'£'+Math.abs(n).toFixed(2)
+ el('log').innerHTML=['A','B'].map(rule=>{
+ const group=rows.filter(p=>p.rule===rule), done=group.filter(p=>p.net!=null)
+ return '<p><b>'+titles[rule]+'</b> · '+done.length+' settled · '+done.filter(p=>p.won).length+' wins · '+money(done.reduce((n,p)=>n+p.net,0))+' · '+(group.length-done.length)+' pending</p>'
+ }).join('')+'<small>From 15 December 2026. Each rule is tracked separately. Unmatched results stay pending. Latest ten shown.</small>'+rows.slice(-10).reverse().map(p=>'<p>'+esc(p.date+' · '+p.time+' '+p.track+' · '+p.rule+' · T'+p.trap+' '+p.name)+' · <b>'+(p.net==null?'Pending':money(p.net))+'</b></p>').join('')
+}).catch(()=>el('log').textContent='Paper results unavailable.')
+</script></body></html>

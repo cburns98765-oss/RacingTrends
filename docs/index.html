@@ -203,7 +203,8 @@ function renderTabs(){
   const chosen=dates.includes(S.view)?S.view:t;
   let h = `<button class="tab ${S.view===t?"on":""}" data-v="${t}">Today</button>
            <button class="tab ${S.view===tm?"on":""}" data-v="${tm}">Tomorrow</button>
-           <button class="tab ${short?"on":""}" data-v="shortlist-${chosen}">Shortlist</button>`;
+           <button class="tab ${short?"on":""}" data-v="shortlist-${chosen}">Shortlist</button>
+           <a class="tab" style="text-decoration:none" href="greyhounds.html">Greyhounds</a>`;
   if (past.length) h += `<select class="tab ${past.includes(S.view)?"on":""}" id="past"><option value="">Past days</option>${past.map(d=>`<option value="${d}" ${d===S.view?"selected":""}>${nice(d)}</option>`).join("")}</select>`;
   h += `<button class="tab ${S.view==="perf"?"on":""}" data-v="perf">Performance</button><a class="tab" href="challenge.html" style="text-decoration:none">Challenge</a><a class="tab" href="ew.html" style="text-decoration:none">Each-way</a><a class="tab" href="share.html" style="text-decoration:none">Graphics</a>`;
   $("#tabs").innerHTML = h;
