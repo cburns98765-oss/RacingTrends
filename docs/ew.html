@@ -122,10 +122,7 @@ function autoTerms(n,h){
   if(h&&n>=12) return [3,0.25];
   return [3,0.2];
 }
-function londonDate(off=0){
-  const d=new Date(Date.now()+off*864e5);
-  return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London"}).format(d);
-}
+const londonDate=racingDate;
 async function loadDays(){
   const days=[[londonDate(0),"Today"],[londonDate(1),"Tomorrow"]];
   $("#day").innerHTML=days.map(([d,l])=>`<option value="${d}">${l} · ${d}</option>`).join("");
@@ -216,6 +213,38 @@ function calcNow(){
   });
 }
 loadDays();
+
+function racingDate(offset=0){
+  const date=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/London"});
+  return new Date(Date.parse(date+"T12:00:00Z")+offset*86400000).toISOString().slice(0,10);
+}
+
+(function followDay(){
+  if(window.__BUNDLE__ || location.protocol==="file:")return;
+  const opened=racingDate();
+  let last=0,version,busy=false;
+  async function check(){
+    if(document.hidden || navigator.onLine===false)return;
+    if(opened!==racingDate()){location.reload();return}
+    if(busy || Date.now()-last<60000)return;
+    last=Date.now();
+    busy=true;
+    try{
+      const response=await fetch("data/refresh.json?v="+last,{cache:"no-store"});
+      if(!response.ok)return;
+      const next=(await response.json()).version;
+      if(version && next!==version){
+        if(document.activeElement?.matches("input,textarea,select,[contenteditable=true]"))return;
+        if(!RACES.length)await loadRaces();
+      }
+      version=next;
+    }catch{}finally{busy=false}
+  }
+  document.addEventListener("visibilitychange",check);
+  for(const event of ["focus","pageshow","online"])window.addEventListener(event,check);
+  setInterval(check,30000);
+  check();
+})();
 </script>
 </body>
 </html>

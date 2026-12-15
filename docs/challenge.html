@@ -137,7 +137,7 @@ near the off and only bet if a runner matches exactly.</p>
 const $=s=>document.querySelector(s);
 const LS="rt_challenge_v1";
 const fmt=n=>(n<0?"−£":"£")+Math.abs(n).toFixed(2);
-const todayISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const todayISO=racingDate;
 const nice=iso=>new Date(iso+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 
 // ---------- saved state
@@ -361,6 +361,38 @@ function renderStats(){
 
 function renderAll(){ renderStats(); renderSel(); renderLog(); }
 init();
+
+function racingDate(offset=0){
+  const date=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/London"});
+  return new Date(Date.parse(date+"T12:00:00Z")+offset*86400000).toISOString().slice(0,10);
+}
+
+(function followDay(){
+  if(window.__BUNDLE__ || location.protocol==="file:")return;
+  const opened=racingDate();
+  let last=0,version,busy=false;
+  async function check(){
+    if(document.hidden || navigator.onLine===false)return;
+    if(opened!==racingDate()){location.reload();return}
+    if(busy || Date.now()-last<60000)return;
+    last=Date.now();
+    busy=true;
+    try{
+      const response=await fetch("data/refresh.json?v="+last,{cache:"no-store"});
+      if(!response.ok)return;
+      const next=(await response.json()).version;
+      if(version && next!==version){
+        if(document.activeElement?.matches("input,textarea,select,[contenteditable=true]"))return;
+        await loadDay();
+      }
+      version=next;
+    }catch{}finally{busy=false}
+  }
+  document.addEventListener("visibilitychange",check);
+  for(const event of ["focus","pageshow","online"])window.addEventListener(event,check);
+  setInterval(check,30000);
+  check();
+})();
 </script>
 </body>
 </html>

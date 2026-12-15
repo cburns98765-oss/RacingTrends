@@ -68,10 +68,9 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const trap=t=>'<span class="trap t'+t+'">'+t+'</span>'
 const uk=d=>d.toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'})
-const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/London'})
-const tomorrow=new Date(Date.parse(today)+86400000).toISOString().slice(0,10)
+const today=racingDate(),tomorrow=racingDate(1)
 const read=async file=>{
- const r=await fetch('data/greyhounds/'+file+'.json',{cache:'no-store'})
+ const r=await fetch('data/greyhounds/'+file+'.json?v='+Date.now(),{cache:'no-store'})
  if(!r.ok)throw Error()
  return r.json()
 }
@@ -124,11 +123,44 @@ el('tomorrow').onclick=()=>show(tomorrow)
 el('day').max=tomorrow
 el('day').onchange=e=>show(e.target.value)
 show(today)
-read('paper').then(rows=>{
+function loadRecord(){return read('paper').then(rows=>{
  const money=n=>(n<0?'−':'+')+'£'+Math.abs(n).toFixed(2)
  el('log').innerHTML=['A','B'].map(rule=>{
  const group=rows.filter(p=>p.rule===rule), done=group.filter(p=>p.net!=null)
  return '<p><b>'+titles[rule]+'</b> · '+done.length+' settled · '+done.filter(p=>p.won).length+' wins · '+money(done.reduce((n,p)=>n+p.net,0))+' · '+(group.length-done.length)+' pending</p>'
  }).join('')+'<small>From 15 December 2026. Each rule is tracked separately. Unmatched results stay pending. Latest ten shown.</small>'+rows.slice(-10).reverse().map(p=>'<p>'+esc(p.date+' · '+p.time+' '+p.track+' · '+p.rule+' · T'+p.trap+' '+p.name)+' · <b>'+(p.net==null?'Pending':money(p.net))+'</b></p>').join('')
-}).catch(()=>el('log').textContent='Paper results unavailable.')
+}).catch(()=>el('log').textContent='Paper results unavailable.')}
+loadRecord()
+
+function racingDate(offset=0){
+  const date=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/London"});
+  return new Date(Date.parse(date+"T12:00:00Z")+offset*86400000).toISOString().slice(0,10);
+}
+
+(function followDay(){
+  if(window.__BUNDLE__ || location.protocol==="file:")return;
+  const opened=racingDate();
+  let last=0,version,busy=false;
+  async function check(){
+    if(document.hidden || navigator.onLine===false)return;
+    if(opened!==racingDate()){location.reload();return}
+    if(busy || Date.now()-last<60000)return;
+    last=Date.now();
+    busy=true;
+    try{
+      const response=await fetch("data/refresh.json?v="+last,{cache:"no-store"});
+      if(!response.ok)return;
+      const next=(await response.json()).version;
+      if(version && next!==version){
+        if(document.activeElement?.matches("input,textarea,select,[contenteditable=true]"))return;
+        await Promise.all([show(el('day').value),loadRecord()]);
+      }
+      version=next;
+    }catch{}finally{busy=false}
+  }
+  document.addEventListener("visibilitychange",check);
+  for(const event of ["focus","pageshow","online"])window.addEventListener(event,check);
+  setInterval(check,30000);
+  check();
+})();
 </script></body></html>

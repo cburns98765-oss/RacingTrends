@@ -166,7 +166,7 @@ footer{color:var(--muted);font-size:12px;padding:30px 0 50px}
 const S = {index:null, perf:null, cards:{}, view:null, meeting:"all", onlyTrends:false, q:"", open:new Set()};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const todayISO = () => new Date().toLocaleDateString("en-CA", {timeZone:"Europe/London"});
+const todayISO = racingDate;
 const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); };
 const nice = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
 const stlb = l => l ? `${Math.floor(l/14)}-${l%14}` : "";
@@ -183,16 +183,37 @@ async function getJSON(path){
     if(path.startsWith("data/shortlists/")) return window.__BUNDLE__.shortlists?.[path.slice(-15,-5)];
     const m = path.match(/cards\/(.+)\.json/); return m ? window.__BUNDLE__.cards[m[1]] : null;
   }
-  const r = await fetch(path + "?v=" + Date.now()); return r.ok ? r.json() : null;
+  const r = await fetch(path + "?v=" + Date.now(),{cache:"no-store"}); return r.ok ? r.json() : null;
 }
 
+function routeFor(date,short=false){
+  const day=date===todayISO()?"today":date===racingDate(1)?"tomorrow":"past-"+date;
+  return (short?"shortlist-":"")+day;
+}
+function routeView(){
+  const hash=location.hash.slice(1);
+  if(hash==="perf")return hash;
+  const short=hash.startsWith("shortlist-");
+  let day=short?hash.slice(10):hash;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(day)){
+    // Old Today links stored a literal date, including in bookmarks.
+    day=day<todayISO()?todayISO():day;
+    history.replaceState(null,"","#"+routeFor(day,short));
+  }
+  const date=day==="tomorrow"?racingDate(1):/^past-\d{4}-\d{2}-\d{2}$/.test(day)?day.slice(5):
+    /^\d{4}-\d{2}-\d{2}$/.test(day)?day:todayISO();
+  return (short?"shortlist-":"")+date;
+}
 async function boot(){
-  S.index = await getJSON("data/index.json") || {dates:[]};
-  const dates = S.index.dates.map(d => d.date);
-  const t = todayISO();
-  S.view = location.hash.slice(1) || (dates.includes(t) ? t : (dates.find(d => d >= t) || dates[dates.length-1] || t));
-  window.addEventListener("hashchange", () => { S.view = location.hash.slice(1) || S.view; S.meeting = "all"; render(); });
-  render();
+  S.index = await getJSON("data/index.json").catch(()=>null) || {dates:[]};
+  function navigate(){
+    S.view=routeView();
+    S.meeting="all";
+    S.q="";
+    render();
+  }
+  window.addEventListener("hashchange",navigate);
+  navigate();
 }
 
 function renderTabs(){
@@ -201,23 +222,25 @@ function renderTabs(){
   const past = dates.filter(d => d !== t && d !== tm).reverse();
   const short=S.view.startsWith("shortlist-");
   const chosen=dates.includes(S.view)?S.view:t;
-  let h = `<button class="tab ${S.view===t?"on":""}" data-v="${t}">Today</button>
-           <button class="tab ${S.view===tm?"on":""}" data-v="${tm}">Tomorrow</button>
-           <button class="tab ${short?"on":""}" data-v="shortlist-${chosen}">Shortlist</button>
+  let h = `<button class="tab ${S.view===t?"on":""}" data-v="today">Today</button>
+           <button class="tab ${S.view===tm?"on":""}" data-v="tomorrow">Tomorrow</button>
+           <button class="tab ${short?"on":""}" data-v="${routeFor(chosen,true)}">Shortlist</button>
            <a class="tab" style="text-decoration:none" href="greyhounds.html">Greyhounds</a>`;
   if (past.length) h += `<select class="tab ${past.includes(S.view)?"on":""}" id="past"><option value="">Past days</option>${past.map(d=>`<option value="${d}" ${d===S.view?"selected":""}>${nice(d)}</option>`).join("")}</select>`;
   h += `<button class="tab ${S.view==="perf"?"on":""}" data-v="perf">Performance</button><a class="tab" href="challenge.html" style="text-decoration:none">Challenge</a><a class="tab" href="ew.html" style="text-decoration:none">Each-way</a><a class="tab" href="share.html" style="text-decoration:none">Graphics</a>`;
   $("#tabs").innerHTML = h;
   $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => { location.hash = b.dataset.v; });
-  const p = $("#past"); if (p) p.onchange = () => p.value && (location.hash = p.value);
+  const p = $("#past"); if (p) p.onchange = () => p.value && (location.hash = routeFor(p.value));
 }
 
 async function render(){
   renderTabs();
   if (/^shortlist-\d{4}-\d{2}-\d{2}$/.test(S.view)) return renderShort(S.view.slice(10));
   if (S.view === "perf") return renderPerf();
-  if (!(S.view in S.cards)) S.cards[S.view] = await getJSON(`data/cards/${S.view}.json`);
-  const doc = S.cards[S.view];
+  const key=S.view;
+  const doc=S.cards[key] || await getJSON("data/cards/"+key+".json").catch(()=>null);
+  if(key!==S.view)return;
+  if(doc)S.cards[key]=doc;
   $("#sub").innerHTML = doc
     ? `<span>${nice(S.view)}</span><span>Cards updated ${esc(doc.generated)}</span>${doc.settled?`<span>Results ${esc(doc.settled)}</span>`:""}`
     : `<span>${nice(S.view)}</span>`;
@@ -290,10 +313,10 @@ async function renderShort(date){
   const dates=S.index.dates.map(x=>x.date).reverse();
   const nav=`<div class="toolbar"><div class="chips">${[todayISO(),addDays(todayISO(),1)].map((d,i)=>`<button class="chip ${date===d?'on':''}" data-day="${d}">${i?'Tomorrow':'Today'}</button>`).join('')}</div>
     <select class="chip" aria-label="Shortlist date" id="shortDate">${[...new Set([date,...dates])].map(d=>`<option value="${esc(d)}">${nice(d)}</option>`).join('')}</select>
-    <div class="spacer"></div><a href="#${date}">Full racecards</a></div>`;
+    <div class="spacer"></div><a href="#${routeFor(date)}">Full racecards</a></div>`;
   $("#app").innerHTML=nav+'<div id="findings"></div>';
-  $("#shortDate").onchange=e=>location.hash='shortlist-'+e.target.value;
-  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>location.hash='shortlist-'+b.dataset.day);
+  $("#shortDate").onchange=e=>location.hash=routeFor(e.target.value,true);
+  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>location.hash=routeFor(b.dataset.day,true));
   if(!doc||!data||doc.generated!==data.generated){
     $("#findings").textContent="No matching shortlist has been generated for this card yet.";return;
   }
@@ -394,6 +417,7 @@ function bodyHTML(r){
 
 async function renderPerf(){
   S.perf = S.perf || await getJSON("data/performance.json");
+  if(S.view!=="perf")return;
   const p = S.perf;
   $("#sub").innerHTML = p ? `<span>Performance updated ${esc(p.updated)}</span>` : "";
   const min = (p && p.min_score) || 5;
@@ -409,16 +433,48 @@ async function renderPerf(){
     <div class="panel"><h3>By score</h3><table><thead><tr><th>Score</th><th class="num">Picks</th><th class="num">Won</th><th class="num">Strike</th><th class="num">P/L</th></tr></thead><tbody>
       ${p.by_score.map(b=>`<tr><td><span class="sc s3">${b.label.split("/")[0]}<i>/${b.label.split("/")[1]}</i></span></td><td class="num">${b.picks}</td><td class="num">${b.wins}</td><td class="num">${b.strike}%</td><td class="num ${plc(b.pl)}">${gbp(b.pl)}</td></tr>`).join("")}</tbody></table></div>
     <div class="panel"><h3>Recent top picks</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Race</th><th>Pick</th><th class="num">Score</th><th>Result</th><th class="num">P/L</th></tr></thead><tbody>
-      ${p.recent.map(x=>`<tr class="${x.won?"won":""}"><td class="dim"><a href="#${x.date}">${nice(x.date)}</a></td>
+      ${p.recent.map(x=>`<tr class="${x.won?"won":""}"><td class="dim"><a href="#${routeFor(x.date)}">${nice(x.date)}</a></td>
         <td>${esc(x.course)} ${esc(x.off)}<small class="dim" style="display:block;font-size:11px">${esc(x.race)}</small></td>
         <td class="horse">${esc(x.horse)}</td><td class="num"><span class="sc s3">${x.score}<i>/${x.max}</i></span></td>
         <td>${x.won ? `<b>Won ${esc(x.sp||"")}</b>` : `<span class="dim">Lost · won by ${esc(x.winner)} ${esc(x.winner_sp||"")}</span>`}</td>
         <td class="num ${plc(x.pl??0)}">${x.pl==null?"–":gbp(x.pl)}</td></tr>`).join("")}</tbody></table></div></div>
     <div class="panel"><h3>By day</h3><table><thead><tr><th>Date</th><th class="num">Picks</th><th class="num">Won</th><th class="num">P/L</th></tr></thead><tbody>
-      ${p.days.slice().reverse().map(d=>`<tr><td><a href="#${d.date}">${nice(d.date)}</a></td><td class="num">${d.picks}</td><td class="num">${d.wins}</td><td class="num ${plc(d.pl)}">${gbp(d.pl)}</td></tr>`).join("")}</tbody></table></div>`;
+      ${p.days.slice().reverse().map(d=>`<tr><td><a href="#${routeFor(d.date)}">${nice(d.date)}</a></td><td class="num">${d.picks}</td><td class="num">${d.wins}</td><td class="num ${plc(d.pl)}">${gbp(d.pl)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 boot();
+
+function racingDate(offset=0){
+  const date=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/London"});
+  return new Date(Date.parse(date+"T12:00:00Z")+offset*86400000).toISOString().slice(0,10);
+}
+
+(function followDay(){
+  if(window.__BUNDLE__ || location.protocol==="file:")return;
+  const opened=racingDate();
+  let last=0,version,busy=false;
+  async function check(){
+    if(document.hidden || navigator.onLine===false)return;
+    if(opened!==racingDate()){location.reload();return}
+    if(busy || Date.now()-last<60000)return;
+    last=Date.now();
+    busy=true;
+    try{
+      const response=await fetch("data/refresh.json?v="+last,{cache:"no-store"});
+      if(!response.ok)return;
+      const next=(await response.json()).version;
+      if(version && next!==version){
+        if(document.activeElement?.matches("input,textarea,select,[contenteditable=true]"))return;
+        S.index=await getJSON("data/index.json") || S.index; S.cards={}; S.perf=null; await render();
+      }
+      version=next;
+    }catch{}finally{busy=false}
+  }
+  document.addEventListener("visibilitychange",check);
+  for(const event of ["focus","pageshow","online"])window.addEventListener(event,check);
+  setInterval(check,30000);
+  check();
+})();
 </script>
 </body>
 </html>

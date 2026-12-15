@@ -16,8 +16,8 @@ settled() { "$PY" -c "import json,sys; d=json.load(open('docs/data/cards/$1.json
 
 settle() {
   if [ ! -f "docs/data/cards/$1.json" ]; then echo "no cards for $1 - nothing to settle"; return; fi
-  scripts/rp.sh setup >/dev/null
-  scripts/rp.sh results "$1" || echo "WARNING: results for $1 incomplete (exit $?) - using what was fetched"
+  bash scripts/rp.sh setup >/dev/null || return 1
+  bash scripts/rp.sh results "$1" || echo "WARNING: results for $1 incomplete (exit $?) - using what was fetched"
   if ls work/results_*.csv >/dev/null 2>&1; then
     "$PY" -m trends settle work/results_*.csv
   else
@@ -27,19 +27,20 @@ settle() {
 }
 
 cards() {
-  "$PY" scripts/fetch_cards.py "$1"
+  "$PY" scripts/fetch_cards.py "$1" || return 1
   "$PY" -m trends cards "work/cards_$1.json" --date "$2"
 }
 
 case "${1:-morning}" in
   morning)
-    settled "$yesterday" && echo "$yesterday already settled" || settle "$yesterday"
-    cards today "$today"
-    cards tomorrow "$tomorrow"
+    settled "$yesterday" && echo "$yesterday already settled" || settle "$yesterday" || echo "::warning::Settlement failed"
+    cards today "$today" || echo "::warning::Today refresh failed"
+    cards tomorrow "$tomorrow" || echo "::warning::Tomorrow refresh failed"
     ;;
   evening)
-    settle "$today"
-    cards tomorrow "$tomorrow"
+    settle "$today" || echo "::warning::Settlement failed"
+    if [ ! -s "docs/data/cards/$today.json" ]; then cards today "$today" || echo "::warning::Missing today"; fi
+    cards tomorrow "$tomorrow" || echo "::warning::Tomorrow refresh failed"
     ;;
   *) echo "usage: $0 morning|evening" >&2; exit 2 ;;
 esac
@@ -47,3 +48,6 @@ esac
 # Greyhound research runs independently of the horse calculations.
 ( "$PY" -m pip install --quiet --no-deps --only-binary=:all: --require-hashes --target work/greydeps -r grey/requirements.txt &&
   PYTHONPATH=work/greydeps "$PY" grey/cards.py ) || echo "::warning::Greyhound refresh failed"
+
+# Notify open tabs when this batch is published.
+printf '{"version":"%s"}\n' "$(date -u +%s)" > docs/data/refresh.json
