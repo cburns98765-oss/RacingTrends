@@ -62,8 +62,8 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,t
 <p><b>Best draw</b> compares wins to the expected number if every dog had an equal chance in each race. We divide the difference by starts plus 100 to reduce the effect of small samples. Only occupied traps with 100 or more starts count. A tie between qualifiers goes to the higher trap.</p>
 <p><b>Wide and quick</b> flags traps 5 and 6 when at least two of three comments indicate wide running and at least two indicate early pace.</p>
 <p><b>Bend risk</b> estimates the chance of a first-bend incident appearing in the result comments. It uses previous trouble, running lines, neighbouring traps and available pace figures. Neither this estimate nor the wide flag affects selections.</p>
-<p>Cards use the limited form lines printed by each track. Short histories, withdrawals and late changes can affect eligibility. A missing figure means there was insufficient information.</p></div></details>
-<footer>Track guides · <a href="https://monmoregreyhounds.com/racing/advance/races">Monmore</a> · <a href="https://romfordgreyhoundstadium.co.uk/racing/advance/races">Romford</a> · <a href="https://brightonandhovegreyhounds.co.uk/racing/advance/races">Hove</a><br>Historical statistics and model derived from <a href="https://doi.org/10.5281/zenodo.19842376">Mia L. Cobb, University of Melbourne (2026)</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Results and prices from Betfair SP.</footer>
+<p>We combine printed form with results from each track, using up to 90 days of history. Newcastle and Sunderland rely on results collected over time. A missing meeting can leave gaps even within that window. Short histories, withdrawals and late changes can affect eligibility. A missing figure means there was insufficient information.</p></div></details>
+<footer>Track guides · <a href="https://monmoregreyhounds.com/racing/advance/races">Monmore</a> · <a href="https://romfordgreyhoundstadium.co.uk/racing/advance/races">Romford</a> · <a href="https://brightonandhovegreyhounds.co.uk/racing/advance/races">Hove</a> · <a href="https://www.newcastle-greyhounds.co.uk/racing/results">Newcastle</a> · <a href="https://www.sunderland-greyhounds.co.uk/racing/results">Sunderland</a><br>Historical statistics and model derived from <a href="https://doi.org/10.5281/zenodo.19842376">Mia L. Cobb, University of Melbourne (2026)</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Results and prices from Betfair SP.</footer>
 </main><script>const el=id=>document.getElementById(id)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const trap=t=>'<span class="trap t'+t+'">'+t+'</span>'
@@ -80,18 +80,25 @@ function race(r,i){
  const label=r.picks.length?'Qualified '+r.picks.map(p=>p.rule).join(' + '):ok?'No qualifier':r.status
  let out='<details id="r'+i+'"><summary><strong>'+esc(r.time)+'</strong><b>'+esc(r.track)+' · R'+r.race+'</b><span>'+esc(r.grade)+' '+r.dist+'m</span><span class="pill '+(r.picks.length?'watch':ok?'yes':'')+'">'+esc(label)+'</span></summary><div class="inner">'
  if(ok)out+='<p>'+(r.dogs.some(a=>a.steady)?'Speed test passed by '+r.dogs.filter(a=>a.steady).map(a=>'T'+a.trap).join(', ')+(r.picks.length?'.':' but neither draw rule qualifies.'):'No runner met both the speed and consistency requirements.')+'</p>'
- else out+='<p>'+({'Incomplete form':'At least one runner has fewer than three comparable runs. Neither rule was tested.','Outside rules':'The grade or field size falls outside the rules.'}[r.status]||'Unable to verify this race from the guide.')+'</p>'
+ else out+='<p>'+({'Incomplete form':'At least one runner has fewer than three comparable runs. Neither rule was tested.','Already off':'First seen after the scheduled start. Excluded from paper tracking.','Outside rules':'The grade or field size falls outside the rules.'}[r.status]||'Unable to verify this race from the guide.')+'</p>'
+ const recovered=r.dogs.reduce((n,x)=>n+(x.recovered||0),0)
+ if(recovered)out+='<p><small>Previous runs added from results · '+recovered+'</small></p>'
  if(r.dogs.length)out+='<table><thead><tr><th>Trap</th><th>Runs</th><th>Avg (s)</th><th>Range / 450m</th><th>Bend risk</th></tr></thead><tbody>'+r.dogs.map(a=>'<tr><td>'+trap(a.trap)+(a.draw?' <span class="pill yes">Best draw</span>':'')+(a.wide?' <span class="pill watch">Wide and quick</span>':'')+'</td><td>'+a.count+'/3</td><td>'+(a.avg?.toFixed(3)??'—')+'</td><td>'+(a.spread?.toFixed(3)??'—')+'</td><td>'+(a.risk==null?'—':a.risk+'%')+'</td></tr>').join('')+'</tbody></table>'
  return out+'<p><small>Form checked '+uk(new Date(r.checked))+' UK · Draw through '+r.through+'</small></p></div></details>'
 }
 function render(d){
  const rs=d.races, picks=rs.flatMap((r,i)=>r.picks.map(p=>({p,r,i})))
  let body='<small>Checked '+uk(new Date(d.checked))+' UK · Cards may change before the off</small><div class="row" style="margin-top:12px">'
- for(const t of ['Monmore','Romford','Hove']){
+ for(const t of ['Monmore','Romford','Hove','Newcastle','Sunderland']){
   const all=rs.filter(r=>r.track===t)
-  body+='<span class="pill '+(all.length?'yes':'')+'">'+t+' · '+(all.length?all.filter(r=>r.status==='Assessed').length+'/'+all.length+' assessed':'No guide loaded')+'</span>'
+  body+='<span class="pill '+(all.length?'yes':'')+'">'+t+' · '+(all.length?all.filter(r=>r.status==='Assessed').length+'/'+all.length+' assessed':'No card loaded')+'</span>'
  }
- body+='</div><h2>'+(d.date>today?'Provisional selections':'Paper selections')+' · '+picks.length+'</h2>'
+ const count=status=>rs.filter(r=>r.status===status).length
+ const pending=count('Incomplete form')
+ const extra=rs.flatMap(r=>r.dogs).reduce((sum,x)=>sum+(x.recovered||0),0)
+ body+='</div><p><b>'+count('Assessed')+' of '+rs.length+' races assessed</b> · '+pending+' need more form · '+count('Outside rules')+' outside rules'+(rs.some(r=>!['Assessed','Incomplete form','Outside rules'].includes(r.status))?' · '+(rs.length-count('Assessed')-count('Outside rules')-pending)+' unchecked':'')+'</p>'
+ if(extra)body+='<small>Track results supplied '+extra+' previous runs missing from the cards.</small>'
+ body+='<h2>'+(d.date>today?'Provisional selections':'Paper selections')+' · '+picks.length+'</h2>'
  body+=picks.length?'<div class="grid">'+picks.map(({p,r,i})=>{
  const a=r.dogs.find(a=>a.trap===p.trap)
  return '<article class="card pick"><div class="row"><span class="code">'+p.rule+'</span><b>'+titles[p.rule]+'</b></div><p>'+esc(r.time+' '+r.track+' · '+r.grade+' '+r.dist+'m')+'</p><h3>'+trap(p.trap)+' '+esc(p.name)+'</h3><p>Fastest average '+a.avg.toFixed(3)+'s · Scaled range '+a.spread.toFixed(3)+'s</p><a class="jump" href="#r'+i+'">View race breakdown →</a></article>'

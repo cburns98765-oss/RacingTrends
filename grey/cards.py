@@ -6,10 +6,12 @@ from pathlib import Path
 from statistics import median, mean
 from zoneinfo import ZoneInfo
 from pypdf import PdfReader
+from history import NORTH, archive, figures, identity, north_guides, urljoin
 
 OUT = Path('docs/data/greyhounds')
 MODEL = json.loads(Path(__file__).with_name('bend.json').read_text())
 TRACKS = {'Monmore':'monmoregreyhounds.com','Hove':'brightonandhovegreyhounds.co.uk','Romford':'romfordgreyhoundstadium.co.uk'}
+TRACKS.update({t:'www.'+t.lower()+'-greyhounds.co.uk' for t in sorted(NORTH)})
 UK = ZoneInfo('Europe/London')
 DAY = timedelta(days=1)
 
@@ -21,8 +23,9 @@ def save(path, obj):
     tmp.write_text(json.dumps(obj, separators=(',',':'))+'\n')
     tmp.replace(path)
 
-def form(block, dist, day):
-    runs = {}
+def form(block, dist, day, history=None, name=''):
+    runs = {d:v for d,v in (history or {}).get(identity(name,dist),{}).items() if 0<(day-d).days<=90}
+    printed=set()
     for stamp, metres, body, time in re.findall(
         r'^(\d\d\.\w{3}) +(\d+) +[1-6] +(.+?) +[ABDS]\d+ *\*?(\d{1,2}\.\d\d) *$',block,re.M):
         if int(metres)!=dist or re.search(r'\([A-Za-z]',body):
@@ -30,18 +33,16 @@ def form(block, dist, day):
         when = datetime.strptime(stamp+'.2000','%d.%b.%Y').date()
         when = when.replace(year=day.year-int((when.month,when.day)>(day.month,day.day)))
         if 0 < (day-when).days <= 90 and dist/20<float(time)<dist/12:
-            runs[when] = float(time),body
+            runs[when] = figures(float(time),body)
+            printed.add(when)
+    dates=sorted(runs,reverse=True)[:3]
+    recovered=len(set(dates)-printed)
     if len(runs)<3:
-        return dict(count=len(runs))
-    times, notes = zip(*(runs[d] for d in sorted(runs,reverse=True)[:3]))
-    def freq(pattern):
-        return mean(int(bool(re.search(pattern,line,re.I))) for line in notes)
-    splits = [float(m[1]) for line in notes if (m:=re.match(r'(\d{1,2}\.\d\d) ',line)) and 1<float(m[1])<20]
+        return dict(count=len(runs),recovered=recovered)
+    times,splits,ep,outs,ins,hits=zip(*(runs[d] for d in dates))
     return dict(count=3,avg=mean(times),spread=(max(times)-min(times))*450/dist,
-        early=median(splits) if len(splits)==3 else None,
-        ep=freq(r'(^|,| )(EP|EPace|QAw|QAway|VQAw|VQAway)(,|$| )'),
-        outs=freq(r'(^|,| |-)W(ide)?([0-9,]|$)|Wide'),ins=freq('Rls|Rails'),
-        priorhit=freq(r'(Crd|Crowded|Bmp|Bumped|Blk|Baulked|Balked|FcdTCk|FcdToCk|FcdCk|Checked|ForcedToCheck) *1($|[,&+ -])'))
+        early=median(splits) if all(splits) else None, recovered=recovered,
+        ep=mean(ep),outs=mean(outs),ins=mean(ins),priorhit=mean(hits))
 
 def risk(t, dogs, route):
     if 'route_'+route not in MODEL:
@@ -86,7 +87,7 @@ def assess(r, dogs, stats):
         fastest = min(a['avg'] for a in dogs.values())
         r['status']='Assessed'
     for t,a in sorted(dogs.items()):
-        row=dict(trap=t,count=a['count'])
+        row=dict(trap=t,recovered=a.get('recovered',0),count=a['count'])
         if a['count']==3:
             row.update(avg=round(a['avg'],4),spread=round(a['spread'],4),
                        wide=t>=5 and min(a['ep'],a['outs'])>=.66)
@@ -103,7 +104,7 @@ def assess(r, dogs, stats):
     r['picks']=[next(p for p in reversed(r['picks']) if p['rule']==k)
                 for k in sorted({p['rule'] for p in r['picks']})]
 
-def parse(text,track,day,stats):
+def parse(text,track,day,stats,history=None):
     header = re.search(r'(\d\d:\d\d) Race (\d+)\b',text)
     if not header:
         return
@@ -119,14 +120,30 @@ def parse(text,track,day,stats):
         if m[1]:
             name = re.sub(r'\s*\([WM]\)$','',m[1].strip()).title()
             block = body[m.end():marks[t].start() if t<6 else None]
-            dogs[t]=dict(name=name,**form(block,r['dist'],day))
+            dogs[t]=dict(name=name,**form(block,r['dist'],day,history,name))
     assess(r,dogs,stats)
     return r
 
 def guides(track,days,stats):
     found = {}
     try:
-        html=get('https://'+TRACKS[track]+'/racing/advance/races').decode()
+        base='https://'+TRACKS[track]
+        page=base+('/racing/results' if track in NORTH else '/racing/results/races')
+        html=''
+        try:
+            html=get(page).decode()
+        except Exception as ex:
+            print(track,'results page unavailable',ex)
+        links=[urljoin(base,l) for l in re.findall(r'href="([^"]+\.pdf)"',html,re.I)
+               if ('/race-results/' in l or l.endswith('-race-results.pdf'))
+               and l.startswith(('/'+track+'Greyhounds/downloads/','https://imminent-otter.files.svdcdn.com/'))]
+        history=archive(track,days[0],list(dict.fromkeys(links)),get)
+        if track in NORTH:
+            def make(r,names,day):
+                dogs={t:dict(name=name,**form('',r['dist'],day,history,name)) for t,name in names.items()}
+                assess(r,dogs,stats)
+            return north_guides(track,days,html,base,get,make)
+        html=get(base+'/racing/advance/races').decode()
         links=re.findall(r'href="(https://imminent-otter\.files\.svdcdn\.com/production/assets/results/[^"]+/form-guides/[^"]+\.pdf)"',html,re.I)
         for url in list(dict.fromkeys(links))[:10]:
             if not any(d.strftime('%a').lower() in url.split('/')[-1].lower() for d in days):
@@ -137,7 +154,7 @@ def guides(track,days,stats):
                 day=datetime.strptime(re.search(r'\d{1,2} [A-Za-z]+ 20\d\d',first)[0],'%d %B %Y').date()
                 if day not in days:
                     continue
-                races=[r for p in pages if (r:=parse(p.extract_text(),track,day,stats))]
+                races=[r for p in pages if (r:=parse(p.extract_text(),track,day,stats,history))]
                 if races:
                     found.setdefault(day,{}).update({r['time']:r for r in races})
             except Exception as ex:
@@ -210,6 +227,9 @@ def main():
                 continue
             for k,r in fresh.items():
                 if d==today and k<=now.strftime('%H:%M'):
+                    if k not in prior:
+                        frozen[k]=dict(r,checked=now.isoformat(timespec='minutes'),through=draw['through'],
+                                       picks=[],status='Already off',dogs=[])
                     continue
                 r['checked']=now.isoformat(timespec='minutes')
                 r['through']=draw['through']

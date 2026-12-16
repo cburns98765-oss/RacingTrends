@@ -28,6 +28,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+      - name: Reuse greyhound form figures
+        uses: actions/cache@v4
+        with:
+          path: .grey-form
+          key: grey-form-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: grey-form-v1-
       - name: Pick mode
         id: mode
         run: |
