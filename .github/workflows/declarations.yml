@@ -1,0 +1,29 @@
+name: Check horse withdrawals
+on:
+  schedule:
+    - cron: '17,47 8-20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: racing-data
+  cancel-in-progress: false
+jobs:
+  declarations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Recheck runners and publish changes
+        run: |
+          python -m trends.declarations
+          git add docs/data/cards docs/data/shortlists docs/data/refresh.json
+          git diff --cached --quiet && exit 0
+          git config user.name "racing-trends-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Refresh withdrawals and handicap marks"
+          git pull --rebase && git push

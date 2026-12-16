@@ -242,7 +242,7 @@ async function render(){
   if(key!==S.view)return;
   if(doc)S.cards[key]=doc;
   $("#sub").innerHTML = doc
-    ? `<span>${nice(S.view)}</span><span>Cards updated ${esc(doc.generated)}</span>${doc.settled?`<span>Results ${esc(doc.settled)}</span>`:""}`
+    ? `<span>${nice(S.view)}</span><span>Cards updated ${esc(doc.generated)}${doc.revised?` · Revised ${esc(doc.revised.slice(11,16))} UK`:""}</span>${doc.settled?`<span>Results ${esc(doc.settled)}</span>`:""}`
     : `<span>${nice(S.view)}</span>`;
   if (!doc){ $("#app").innerHTML = `<div class="empty">No cards for ${nice(S.view)} yet. They're added by the morning run.</div>`; return; }
   const meetings = doc.meetings;
@@ -286,13 +286,32 @@ function evidence(label,p) {
     ${rows?`<table><thead><tr><th>Age</th><th>Wins</th><th>Runners</th><th class="num">Share ratio</th></tr></thead><tbody>${rows}</tbody></table>`:''}</div>`;
 }
 
+function ratingText(x,value){
+  return x.base_or ? `${value} (${x.base_or} + ${x.penalty_lb}lb inferred)` : value??'–';
+}
+function changes(r){
+  return r.withdrawn?.length ? '<div class="dim">Non-runners · '+r.withdrawn.map(esc).join(', ')+'</div>' : '';
+}
+function reasonText(v,p,key){
+  if(p.reason)return esc(v[key]);
+  const misses=[];
+  if(!p.ages.includes(v.age))misses.push('Age');
+  if(!v.mark||v.mark<p.band[0]||v.mark>p.band[1])misses.push('Rating');
+  for(const [name,label] of [['runs','Runs in 60 days'],['days','Days off'],['last','Last finish']]){
+    const range=p.rules[name];
+    if(!range)return esc(v[key]);
+    if(v[name]==null||v[name]<range[0]||v[name]>range[1])
+      misses.push(label+' · '+(v[name]??'unknown')+' (needs '+range[0]+'–'+range[1]+')');
+  }
+  return misses.length ? esc(misses.join(' / ')) : 'Match · 5/5';
+}
 function shortRace(r,z,result) {
   const list=z.field.filter(v=>v.status!=='Pass');
-  const badge=v=>`<span class="pill ${v.status==='Match'?'n':'tie'}">${v.status==='Watch'?'Pace watch':v.status==='Near'?'Within 3lb':v.status}</span>`;
+  const badge=v=>`<span class="pill ${v.status==='Match'?'n':'tie'}">${v.status==='Watch'?'Pace watch':v.status==='Near'?'Within 3lb':v.status==='Match'?'Match · 5/5':v.status}</span>`;
   const mark=v=>v.change==null?'No winning OR recorded':`Won off ${v.old} · ${v.change>0?'+':''}${v.change}lb${v.change<=-7?' · Check for decline':''}`;
-  const facts=v=>`${v.age??'–'}yo · OR ${v.mark??'–'} · ${v.runs??'–'} runs in 60 days · ${v.days??'–'} days off · Last finish ${v.last??'–'}${v.estimated?' (activity estimated)':''}`;
+  const facts=v=>`${v.age??'–'}yo · OR ${ratingText(v,v.mark)} · ${v.runs??'–'} runs in 60 days · ${v.days??'–'} days off · Last finish ${v.last??'–'}${v.estimated?' (activity estimated)':''}`;
   return `<article class="race sample">
-    <div class="sampleTitle"><strong class="off">${esc(r.off)}</strong><div><b>${esc(r.course)}</b> · ${esc(distTxt(r))} · ${esc(z.restriction)}yo · OR limit ${z.limit??'–'}${z.assumed?' (conditions inferred)':''}<div class="dim">${esc(r.race_name)}</div></div></div>
+    <div class="sampleTitle"><strong class="off">${esc(r.off)}</strong><div><b>${esc(r.course)}</b> · ${esc(distTxt(r))} · ${esc(z.restriction)}yo · OR limit ${z.limit??'–'}${z.assumed?' (conditions inferred)':''}<div class="dim">${esc(r.race_name)}</div>${changes(r)}</div></div>
     ${list.map(v=>`<div class="candidate"><div>${badge(v)} <strong>${esc(v.horse)}</strong> ${v.pace?' · Lone pace candidate':''}</div><div>${facts(v)}<br><span class="${v.change<=-7?'neg':'dim'}">${mark(v)}</span></div></div>`).join('') || '<p>No selection</p>'}
     ${result?.winner?`<p>Recorded winner · <b>${esc(result.winner)}</b></p>`:''}
     <details><summary>${z.exact.reason?'Comparable races':'Same-title renewals'} · See evidence and all ${z.field.length} runners</summary>
@@ -300,7 +319,7 @@ function shortRace(r,z,result) {
     <p class="dim">Share ratio divides the share of winners by the share of runners. Above 1 means the age won more often than its representation.${z.proxy?' '+z.proxy+' races used the top rating as a proxy.':''}
     ${z.bias!=null?'Front-runners won '+z.front+' from '+z.led+' starts · '+z.bias.toFixed(2)+'× representation.':''}</p>
     <div style="overflow:auto"><table><thead><tr><th>Horse</th><th>Age / OR</th><th>Runs / days / finish</th><th>Winning mark</th><th>Recent style</th><th>Same title</th><th>Comparable</th></tr></thead><tbody>
-    ${z.field.map(v=>`<tr><td><b>${esc(v.horse)}</b></td><td>${v.age??'–'} / ${v.mark??'–'}</td><td>${v.runs??'–'} / ${v.days??'–'} / ${v.last??'–'}${v.estimated?' *':''}</td><td class="${v.change<=-7?'neg':''}">${mark(v)}</td><td>${esc(v.styles)||'–'}</td><td>${esc(v.exact)}</td><td>${esc(v.wider)}</td></tr>`).join('')}</tbody></table></div>
+    ${z.field.map(v=>`<tr><td><b>${esc(v.horse)}</b></td><td>${v.age??'–'} / ${ratingText(v,v.mark)}</td><td>${v.runs??'–'} / ${v.days??'–'} / ${v.last??'–'}${v.estimated?' *':''}</td><td class="${v.change<=-7?'neg':''}">${mark(v)}</td><td>${esc(v.styles)||'–'}</td><td>${reasonText(v,z.exact,'exact')}</td><td>${reasonText(v,z.wider,'wider')}</td></tr>`).join('')}</tbody></table></div>
     <p class="dim">* Includes declarations. F led, P prominent, M midfield, H held up. A dash means unknown. Styles can lag results.</p></details></article>`;
 }
 
@@ -320,7 +339,7 @@ async function renderShort(date){
   if(!doc||!data||doc.generated!==data.generated){
     $("#findings").textContent="No matching shortlist has been generated for this card yet.";return;
   }
-  $("#sub").textContent+=' · '+doc.generated;
+  $("#sub").textContent+=' · '+doc.generated+(doc.revised?' · Revised '+doc.revised.slice(11,16)+' UK':'');
   const races=doc.meetings.flatMap(m=>m.races).filter(r=>data.races[r.race_id]).sort((a,b)=>a.off.localeCompare(b.off));
   const count=k=>races.reduce((n,r)=>n+data.races[r.race_id].field.filter(v=>v.status===k).length,0);
   $("#findings").innerHTML=`<div class="toolbar"><strong>${count('Match')} matches · ${count('Near')} within 3lb · ${count('Watch')} pace watches</strong>
@@ -329,7 +348,7 @@ async function renderShort(date){
     <details style="margin:12px 0"><summary style="cursor:pointer">How the shortlist works</summary>
     <p>We compare handicaps at the same course, surface, race type, class, age restriction and rating ceiling, within 0.4f on the Flat or 1f over jumps. Missing card conditions are estimated from the field. Irish races with no historical ceiling can use a top rating within 3lb.</p>
     <p>We try at least three same-title renewals first, then at least 20 comparable races if the first sample has no clear profile. Each leading age must outperform its share of runners. The rating band spans up to 5lb. Runs, rest and any last-finish rule need support from two thirds of winners.</p>
-    <p>Within 3lb requires all other checks, including a known finish and confirmed activity. Pace watch flags a possible sole leader on the Flat. Winning marks include both turf and all-weather Flat handicaps. Check declines of 7lb or more. Matches appear before exceptions, then pace watches. The original Performance tab tracks the original score.</p></details>
+    <p>Only runners meeting all five trends count as matches. For recent GB Flat handicap winners, an inferred mark uses the assigned weight compared with similar runners. The figure in brackets shows the original mark and estimated penalty. Withdrawals are checked against <a href="https://www.sportinglife.com/racing/non-runners">Sporting Life</a>. Late changes can be missed.</p><p>Within 3lb requires all other checks, including a known finish and confirmed activity. Pace watch flags a possible sole leader on the Flat. Winning marks include both turf and all-weather Flat handicaps. Check declines of 7lb or more. Matches appear before exceptions, then pace watches. The original Performance tab tracks the original score.</p></details>
     <div id="slRows"></div>`;
   function draw(){
     $("#slRows").innerHTML=races.filter(r=>$("#passes").checked||data.races[r.race_id].field.some(v=>v.status!=='Pass')).map(r=>shortRace(r,data.races[r.race_id],doc.results?.[r.race_id])).join('')||'<div class="empty">No selections. Include passed races to see the checks.</div>';
@@ -363,7 +382,7 @@ function raceHTML(r, res, q){
   const open = S.open.has(r.race_id) || (q && r.runners.some(x => [x.horse,x.trainer,x.jockey].join(" ").toLowerCase().includes(q)));
   return `<article class="race ${open?"open":""}" data-id="${esc(r.race_id)}">
     <div class="rhead"><div class="off">${esc(r.off)}</div>
-      <div><div class="rname">${esc(r.race_name)}</div><div class="meta">${tags}</div></div>
+      <div><div class="rname">${esc(r.race_name)}</div><div class="meta">${tags}</div>${changes(r)}</div>
       <div class="rside">${side}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
     </div>
     <div class="rbody">${bodyHTML(r)}</div></article>`;
@@ -387,7 +406,7 @@ function bodyHTML(r){
   const ren = n ? `<h3>Past renewals</h3><div class="scroll"><table><thead><tr><th>Year</th><th>Winner</th><th class="num">Age</th><th class="num">Off top</th><th class="num hm">OR</th><th class="num">SP</th></tr></thead><tbody>
       ${r.renewals.map(x=>`<tr><td class="dim" title="${esc(x.race_name)}">${esc(x.date.slice(0,4))}<small class="dim" style="display:block;font-size:11px">${esc((x.going||"").replace(/\s*\(.*\)/,""))} · ${x.ran||"?"} ran</small></td>
         <td class="horse">${esc(x.winner)}<small>${esc(x.trainer||"")}${x.jockey?" · "+esc(x.jockey):""}</small></td>
-        <td class="num">${x.age??"–"}</td><td class="num">${x.from_top==null?"–":(x.from_top===0?"top":x.from_top+"lb")}</td><td class="num hm">${x.or??"–"}</td>
+        <td class="num">${x.age??"–"}</td><td class="num">${x.from_top==null?"–":(x.from_top===0?"top":x.from_top+"lb")}</td><td class="num hm">${ratingText(x,x.or)}</td>
         <td class="num">${esc(x.sp||"–")}<small class="dim" style="display:block;font-size:11px" title="${esc(x.fav||"")}">${favTxt(x)}</small></td></tr>`).join("")}
       </tbody></table></div><p class="note">Hover a year for the past race's name.</p>` : "";
   const t = topInfo(r), scored = n >= 3;
@@ -407,7 +426,7 @@ function bodyHTML(r){
       const lvl = !scored ? "" : (x.score >= r.max_core + 1 ? "s3" : x.score >= r.max_core && x.score > 0 ? "s2" : x.score > 0 ? "s1" : "s0");
       return `<tr class="${x.won?"won":""} ${isTop && t.clear ? "topfit" : ""} ${isTop && !t.clear ? "tied" : ""}"><td class="dim hm">${x.number??""}</td>
         <td class="horse">${esc(x.horse)}${stb}<small>${esc(x.trainer||"")} · ${esc(x.jockey||"")}</small>${(x.form_ticks||[]).length?`<div class="ft">${x.form_ticks.map(f=>`<span class="${f.ok?"y":"x"}">${f.ok?"✓":""} ${esc(f.txt)}</span>`).join("")}</div>`:""}${bonus?`<div class="fit bm">${bonus}</div>`:""}</td>
-        ${cell(x,"age",x.age??"–")}${cell(x,"wt",wtTxt(x))}${cell(x,"or",x.or??"–")}
+        ${cell(x,"age",x.age??"–")}${cell(x,"wt",wtTxt(x))}${cell(x,"or",ratingText(x,x.or))}
         <td class="dim hm">${esc(x.form||"")}</td><td class="hm"><div class="fit">${bonus||'<span class="dim">–</span>'}</div></td>
         <td class="num">${scored||x.score?`<span class="sc ${lvl}">${x.score}<i>/${max}</i></span>`:""}</td></tr>`;}).join("")}
     </tbody></table></div>

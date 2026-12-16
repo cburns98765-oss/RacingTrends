@@ -274,6 +274,8 @@ def racecards_to_races(path, fallback_date=None):
         for x in r["runners"]:
             if str(U.pick(x, "non_runner", "nr", default="")).lower() in ("true", "1", "yes"):
                 continue
+            if any(re.sub(r"[^a-z]", "", str(x.get(k) or "").lower()) in ("nr", "nonrunner", "withdrawn") for k in ("jockey","status","runner_status")):
+                continue
             runners.append({
                 "horse": U.pick(x, "name", "horse", "horse_name", default=""),
                 "horse_id": str(U.pick(x, "horse_id", "id", default="") or ""),

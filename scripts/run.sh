@@ -45,6 +45,8 @@ case "${1:-morning}" in
   *) echo "usage: $0 morning|evening" >&2; exit 2 ;;
 esac
 
+"$PY" -m trends.declarations || echo "::warning::Horse declaration refresh failed"
+
 # Greyhound research runs independently of the horse calculations.
 ( "$PY" -m pip install --quiet --no-deps --only-binary=:all: --require-hashes --target work/greydeps -r grey/requirements.txt &&
   PYTHONPATH=work/greydeps "$PY" grey/cards.py ) || echo "::warning::Greyhound refresh failed"

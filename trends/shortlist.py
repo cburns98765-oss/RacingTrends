@@ -97,6 +97,8 @@ def profile(rows, exact=False):
 def assess(p, v):
     if p.get("reason"):
         return p["reason"]
+    if not all(k in p["rules"] for k in ("runs","days","last")):
+        return "Incomplete five-trend profile"
     if v["age"] not in p["ages"]:
         return "Age outside trend"
     if not v["mark"]:
@@ -111,6 +113,18 @@ def assess(p, v):
     if delta and (v["estimated"] or "last" not in p["rules"]):
         return "Rating exception unconfirmed"
     return "Near" if delta else "Match"
+
+
+def rank_field(field,strict,wider,flat,led,bias):
+    leaders = [v for v in field if v["styles"].count("F") >= 2]
+    for v in field:
+        v["exact"], v["wider"] = assess(strict,v), assess(wider,v)
+        v["pace"] = bool(flat and len(leaders)==1 and v["styles"].count("F")>=3
+                         and led>=30 and bias>=1.25)
+        status = v["exact"] if not strict.get("reason") else v["wider"]
+        v["status"] = status if status in ("Match","Near") else "Watch" if v["pace"] else "Pass"
+    field.sort(key=lambda v: (["Match","Near","Watch","Pass"].index(v["status"]),
+                              not v["pace"], v["last"] or 99, v["horse"]))
 
 
 class Archive:
@@ -212,15 +226,7 @@ class Archive:
         led = sum(r["led"] for r in rows)
         front = sum(r["front"] for r in rows)
         bias = round(front*wider["total"]/(led*len(rows)),2) if led else None
-        leaders = [v for v in field if v["styles"].count("F") >= 2]
-        for v in field:
-            v["exact"], v["wider"] = assess(strict,v), assess(wider,v)
-            v["pace"] = bool(flat and len(leaders)==1 and v["styles"].count("F")>=3
-                             and led>=30 and bias>=1.25)
-            status = v["exact"] if not strict.get("reason") else v["wider"]
-            v["status"] = status if status in ("Match","Near") else "Watch" if v["pace"] else "Pass"
-        field.sort(key=lambda v: (["Match","Near","Watch","Pass"].index(v["status"]),
-                                  not v["pace"], v["last"] or 99, v["horse"]))
+        rank_field(field,strict,wider,flat,led,bias)
         return dict(exact=strict, wider=wider, restriction=restriction, limit=limit,
                     assumed=assumed, proxy=sum(not r["limit"] for r in rows), bias=bias if flat else None, led=led, front=front, field=field)
 
