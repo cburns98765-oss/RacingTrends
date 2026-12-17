@@ -115,16 +115,58 @@ def assess(p, v):
     return "Near" if delta else "Match"
 
 
-def rank_field(field,strict,wider,flat,led,bias):
+def evidence(rows, renewal=False):
+    rows=sorted(rows,key=lambda r:(r["date"],r["off"],r["id"]),reverse=True)
+    result=profile(rows,renewal)
+    result["history"]=[dict(date=r["date"],off=r["off"],name=r["title"],winner=r["winner"],
+                            dist=r["dist"],limit=r["limit"]) for r in rows]
+    if not result.get("reason") and "last" not in result["rules"]:
+        result["reason"]="No consistent last-finish pattern"
+    return result
+
+
+def annual_rows(rows,when,race,limit,assumed):
+    """One closest eligible race per previous anniversary, even across New Year."""
+    if assumed or not race.get("class") or not limit:
+        return []
+    selected={}
+    for r in rows:
+        if (r["limit"]!=limit or r["kinds"]!=race.get("kinds",[])
+                or abs(r["dist"]-race["dist_f"])>0.0001):
+            continue
+        d=U.parse_date(r["date"])
+        for year in (d.year-1,d.year,d.year+1):
+            if year>=when.year:
+                continue
+            try:
+                anniversary=when.replace(year=year)
+            except ValueError:
+                anniversary=when.replace(year=year,day=28)
+            gap=abs((d-anniversary).days)
+            key=(gap,r["date"],r["off"],r["id"])
+            if gap<=14 and (year not in selected or key<selected[year][0]):
+                selected[year]=(key,r)
+    return [r for _,r in selected.values()]
+
+
+def rank_field(field,strict,wider,flat,led,bias,annual=None):
+    levels=[("exact",strict),("annual",annual),("wider",wider)]
+    source=next((k for k,p in levels if p and not p.get("reason")
+                 and all(x in p["rules"] for x in ("runs","days","last"))),None)
     leaders = [v for v in field if v["styles"].count("F") >= 2]
     for v in field:
         v["exact"], v["wider"] = assess(strict,v), assess(wider,v)
         v["pace"] = bool(flat and len(leaders)==1 and v["styles"].count("F")>=3
                          and led>=30 and bias>=1.25)
-        status = v["exact"] if not strict.get("reason") else v["wider"]
+        if annual is not None:
+            v["annual"]=assess(annual,v)
+        status = v[source] if source else "Pass"
         v["status"] = status if status in ("Match","Near") else "Watch" if v["pace"] else "Pass"
     field.sort(key=lambda v: (["Match","Near","Watch","Pass"].index(v["status"]),
                               not v["pace"], v["last"] or 99, v["horse"]))
+
+
+    return source
 
 
 class Archive:
@@ -155,6 +197,7 @@ class Archive:
             surface = "aw" if course in ("wolverhampton","chelmsford","dundalk") else r["surface"]
             self.groups[course,kind,surface,U.to_int(r["class"])].append(dict(
                 date=d, dist=float(r["dist_f"]), name=title(r["race_name"]), age=age,
+                id=r["race_id"], off=str(r.get("off") or ""), title=r["race_name"], winner=r["win_horse"],
                 mark=mark, field=field, runs=runs, days=gap, last=finish, led=led, front=front,
                 restriction=age_band(restriction), limit=ceiling(r.get("rating_band")),
                 top=top, kinds=U.kinds(r["race_name"])))
@@ -221,13 +264,16 @@ class Archive:
             if r["kinds"] == race.get("kinds",[]) and d.year < when.year and name == r["name"] and len(name)>12 and gap<=30:
                 if d.year not in exact or gap < exact[d.year][0]:
                     exact[d.year] = (gap,r)
-        strict = profile([r for _,r in exact.values()],True)
-        wider = profile(rows)
+        strict = evidence([r for _,r in exact.values()],True)
+        annual = evidence(annual_rows(rows,when,race,limit,assumed),True)
+        if assumed or not race.get("class"):
+            annual["reason"]="Missing confirmed race conditions"
+        wider = evidence(rows)
         led = sum(r["led"] for r in rows)
         front = sum(r["front"] for r in rows)
         bias = round(front*wider["total"]/(led*len(rows)),2) if led else None
-        rank_field(field,strict,wider,flat,led,bias)
-        return dict(exact=strict, wider=wider, restriction=restriction, limit=limit,
+        source=rank_field(field,strict,wider,flat,led,bias,annual)
+        return dict(source=source, annual=annual, exact=strict, wider=wider, restriction=restriction, limit=limit,
                     assumed=assumed, proxy=sum(not r["limit"] for r in rows), bias=bias if flat else None, led=led, front=front, field=field)
 
     def publish(self, doc):

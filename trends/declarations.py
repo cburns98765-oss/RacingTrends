@@ -77,7 +77,7 @@ def refresh(r,z,nrs):
             if x.get('base_or'):
                 v.update(mark=x['or'],base_or=x['base_or'],penalty_lb=x['penalty_lb'],
                          change=x['or']-v['old'] if v['old'] else None)
-        shortlist.rank_field(field,z['exact'],z['wider'],r['type']=='flat',z['led'],z['bias'])
+        z['source']=shortlist.rank_field(field,z['exact'],z['wider'],r['type']=='flat',z['led'],z['bias'],z.get('annual'))
     return changed
 
 def main():

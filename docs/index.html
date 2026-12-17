@@ -146,7 +146,14 @@ footer{color:var(--muted);font-size:12px;padding:30px 0 50px}
 .sample summary{color:var(--turf);font-weight:600;cursor:pointer;padding:10px 0 2px}
 .pairs{align-items:start;flex-wrap:wrap;margin:16px 0}
 .pairs>div{flex:1 1 330px;min-width:0;overflow:auto;background:#faf9f5;border-radius:8px;padding:12px}
-.pairs ul{list-style:none;padding:0}
+.pairs ul,.pastRuns ol{list-style:none;padding:0}
+.pairs>div.basis{box-shadow:inset 0 0 0 2px var(--turf);background:#f2f8f4}
+.pastRuns ol{max-height:255px;overflow:auto;margin:0 0 10px;font-size:13px}
+.pastRuns li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.pairs h3{margin:0 0 7px}
+.pairs th,.pairs td{padding:6px 4px;font-size:12px}
+.sample .pastRuns summary{font-size:13px;padding:7px 0}
+.sample .tierLine{margin:9px 0;font-size:13px;color:var(--turf);font-weight:600}
 </style>
 </head>
 <body>
@@ -276,11 +283,20 @@ async function render(){
   });
 }
 
-function evidence(label,p) {
+const tierNames={exact:'Same-title renewals',annual:'Potential annual renewals',wider:'Comparable races'};
+function raceHistory(p){
+  if(!p.history?.length)return '';
+  return `<details class="pastRuns"><summary>Dates, race names and winners (${p.history.length})</summary><ol>${p.history.map(x=>`<li><b>${nice(x.date)} ${x.date.slice(0,4)} · ${esc(x.off)}</b><br>${esc(x.name)}<br><span class="dim">Winner · ${esc(x.winner)}</span></li>`).join('')}</ol></details>`;
+}
+function evidence(label,p,used) {
+  if(!p)return '';
+
   const rows = p.stats.map(([age,w,r,iv])=>`<tr><td>${age}yo</td><td>${w} / ${p.n}</td><td>${r} / ${p.total}</td><td class="num ${iv>1?'pos':''}">${iv.toFixed(2)}×</td></tr>`).join("");
   const rules = Object.entries(p.rules).map(([key,[a,b,n]]) =>
     `<li>${({runs:'Runs in 60 days',days:'Days off',last:'Last finish'})[key]} · <b>${a===b?a:a+'–'+b}</b> · ${n}/${p.n} winners</li>`).join("");
-  return `<div><h3>${label} · ${p.n} races</h3>
+  return `<div class="${used?'basis':''}"><h3>${label} · ${p.n} ${p.n===1?'race':'races'}</h3>
+    ${used?'<span class="pill n">Used for shortlist</span><br>':''}
+    ${raceHistory(p)}
     ${p.reason?esc(p.reason):`<strong>Age ${p.ages.join(' or ')} · OR ${p.band.join('–')}</strong>`}
     <ul>${rules}</ul>
     ${rows?`<table><thead><tr><th>Age</th><th>Wins</th><th>Runners</th><th class="num">Share ratio</th></tr></thead><tbody>${rows}</tbody></table>`:''}</div>`;
@@ -306,20 +322,23 @@ function reasonText(v,p,key){
   return misses.length ? esc(misses.join(' / ')) : 'Match · 5/5';
 }
 function shortRace(r,z,result) {
+  const source='source' in z?z.source:(z.exact.reason?'wider':'exact');
+  const tiers=z.annual?['exact','annual','wider']:['exact','wider'];
   const list=z.field.filter(v=>v.status!=='Pass');
   const badge=v=>`<span class="pill ${v.status==='Match'?'n':'tie'}">${v.status==='Watch'?'Pace watch':v.status==='Near'?'Within 3lb':v.status==='Match'?'Match · 5/5':v.status}</span>`;
   const mark=v=>v.change==null?'No winning OR recorded':`Won off ${v.old} · ${v.change>0?'+':''}${v.change}lb${v.change<=-7?' · Check for decline':''}`;
   const facts=v=>`${v.age??'–'}yo · OR ${ratingText(v,v.mark)} · ${v.runs??'–'} runs in 60 days · ${v.days??'–'} days off · Last finish ${v.last??'–'}${v.estimated?' (activity estimated)':''}`;
   return `<article class="race sample">
     <div class="sampleTitle"><strong class="off">${esc(r.off)}</strong><div><b>${esc(r.course)}</b> · ${esc(distTxt(r))} · ${esc(z.restriction)}yo · OR limit ${z.limit??'–'}${z.assumed?' (conditions inferred)':''}<div class="dim">${esc(r.race_name)}</div>${changes(r)}</div></div>
+    <div class="tierLine">${source?'Based on '+tierNames[source].toLowerCase()+' · '+z[source].n+' races':'No complete five-trend profile'}${z.annual?'':' · Archived two-level analysis'}</div>
     ${list.map(v=>`<div class="candidate"><div>${badge(v)} <strong>${esc(v.horse)}</strong> ${v.pace?' · Lone pace candidate':''}</div><div>${facts(v)}<br><span class="${v.change<=-7?'neg':'dim'}">${mark(v)}</span></div></div>`).join('') || '<p>No selection</p>'}
     ${result?.winner?`<p>Recorded winner · <b>${esc(result.winner)}</b></p>`:''}
-    <details><summary>${z.exact.reason?'Comparable races':'Same-title renewals'} · See evidence and all ${z.field.length} runners</summary>
-    <div class="pairs">${evidence('Same-title renewals',z.exact)}${evidence('Comparable',z.wider)}</div>
+    <details><summary>See evidence and all ${z.field.length} runners${z.annual?' · '+z.annual.n+' potential annual renewals':''}</summary>
+    <div class="pairs">${tiers.map((key,i)=>evidence((i+1)+' · '+tierNames[key],z[key],source===key)).join('')}</div>
     <p class="dim">Share ratio divides the share of winners by the share of runners. Above 1 means the age won more often than its representation.${z.proxy?' '+z.proxy+' races used the top rating as a proxy.':''}
     ${z.bias!=null?'Front-runners won '+z.front+' from '+z.led+' starts · '+z.bias.toFixed(2)+'× representation.':''}</p>
-    <div style="overflow:auto"><table><thead><tr><th>Horse</th><th>Age / OR</th><th>Runs / days / finish</th><th>Winning mark</th><th>Recent style</th><th>Same title</th><th>Comparable</th></tr></thead><tbody>
-    ${z.field.map(v=>`<tr><td><b>${esc(v.horse)}</b></td><td>${v.age??'–'} / ${ratingText(v,v.mark)}</td><td>${v.runs??'–'} / ${v.days??'–'} / ${v.last??'–'}${v.estimated?' *':''}</td><td class="${v.change<=-7?'neg':''}">${mark(v)}</td><td>${esc(v.styles)||'–'}</td><td>${reasonText(v,z.exact,'exact')}</td><td>${reasonText(v,z.wider,'wider')}</td></tr>`).join('')}</tbody></table></div>
+    <div style="overflow:auto"><table><thead><tr><th>Horse</th><th>Age / OR</th><th>Runs / days / finish</th><th>Winning mark</th><th>Recent style</th><th>Same title</th>${z.annual?'<th>Annual</th>':''}<th>Comparable</th></tr></thead><tbody>
+    ${z.field.map(v=>`<tr><td><b>${esc(v.horse)}</b></td><td>${v.age??'–'} / ${ratingText(v,v.mark)}</td><td>${v.runs??'–'} / ${v.days??'–'} / ${v.last??'–'}${v.estimated?' *':''}</td><td class="${v.change<=-7?'neg':''}">${mark(v)}</td><td>${esc(v.styles)||'–'}</td><td>${reasonText(v,z.exact,'exact')}</td>${z.annual?`<td>${reasonText(v,z.annual,'annual')}</td>`:''}<td>${reasonText(v,z.wider,'wider')}</td></tr>`).join('')}</tbody></table></div>
     <p class="dim">* Includes declarations. F led, P prominent, M midfield, H held up. A dash means unknown. Styles can lag results.</p></details></article>`;
 }
 
@@ -344,10 +363,10 @@ async function renderShort(date){
   const count=k=>races.reduce((n,r)=>n+data.races[r.race_id].field.filter(v=>v.status===k).length,0);
   $("#findings").innerHTML=`<div class="toolbar"><strong>${count('Match')} matches · ${count('Near')} within 3lb · ${count('Watch')} pace watches</strong>
     <div class="spacer"></div><label class="toggle"><input id="passes" type="checkbox">Include races with no selection</label></div>
-    <p class="dim">Experimental · Same-title renewals first, then comparable handicaps. Activity can be incomplete. Prices and connections are excluded.</p>
+    <p class="dim">Evidence order · Same title → Potential annual renewal → Comparable races. Activity can be incomplete. Prices and connections are excluded.</p>
     <details style="margin:12px 0"><summary style="cursor:pointer">How the shortlist works</summary>
     <p>We compare handicaps at the same course, surface, race type, class, age restriction and rating ceiling, within 0.4f on the Flat or 1f over jumps. Missing card conditions are estimated from the field. Irish races with no historical ceiling can use a top rating within 3lb.</p>
-    <p>We try at least three same-title renewals first, then at least 20 comparable races if the first sample has no clear profile. Each leading age must outperform its share of runners. The rating band spans up to 5lb. Runs, rest and any last-finish rule need support from two thirds of winners.</p>
+    <p>First we check same-title races within 30 days of the anniversary. Next we ignore sponsorship and take the closest race within 14 days of each previous anniversary, requiring the same recorded distance, race category and confirmed conditions. These are possible renewals. The title alone cannot confirm that a race is the same event.</p><p>Each of these levels needs at least three races. The wider group needs at least 20. We use the first level with evidence for all five checks, even if no runner qualifies. Samples can overlap. Each leading age must outperform its share of runners. The rating band spans up to 5lb. Runs, rest and last finish need support from two thirds of winners.</p>
     <p>Only runners meeting all five trends count as matches. For recent GB Flat handicap winners, an inferred mark uses the assigned weight compared with similar runners. The figure in brackets shows the original mark and estimated penalty. Withdrawals are checked against <a href="https://www.sportinglife.com/racing/non-runners">Sporting Life</a>. Late changes can be missed.</p><p>Within 3lb requires all other checks, including a known finish and confirmed activity. Pace watch flags a possible sole leader on the Flat. Winning marks include both turf and all-weather Flat handicaps. Check declines of 7lb or more. Matches appear before exceptions, then pace watches. The original Performance tab tracks the original score.</p></details>
     <div id="slRows"></div>`;
   function draw(){
