@@ -154,6 +154,13 @@ footer{color:var(--muted);font-size:12px;padding:30px 0 50px}
 .pairs th,.pairs td{padding:6px 4px;font-size:12px}
 .sample .pastRuns summary{font-size:13px;padding:7px 0}
 .sample .tierLine{margin:9px 0;font-size:13px;color:var(--turf);font-weight:600}
+.trackGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trackGrid.days{grid-template-columns:repeat(2,minmax(0,1fr))}
+.trackGrid p{margin:10px 0 0;line-height:1.5}
+.trackGrid summary,.panel details summary{cursor:pointer;color:var(--turf);font-weight:600;margin-top:12px}
+.trackLine{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.trackLine>:last-child{color:var(--muted);font-size:13px}
+@media(max-width:850px){.trackGrid,.trackGrid.days{grid-template-columns:1fr;gap:0}}
 </style>
 </head>
 <body>
@@ -199,7 +206,7 @@ function routeFor(date,short=false){
 }
 function routeView(){
   const hash=location.hash.slice(1);
-  if(hash==="perf")return hash;
+  if(hash==="perf"||hash==="tracker")return hash;
   const short=hash.startsWith("shortlist-");
   let day=short?hash.slice(10):hash;
   if(/^\d{4}-\d{2}-\d{2}$/.test(day)){
@@ -232,6 +239,7 @@ function renderTabs(){
   let h = `<button class="tab ${S.view===t?"on":""}" data-v="today">Today</button>
            <button class="tab ${S.view===tm?"on":""}" data-v="tomorrow">Tomorrow</button>
            <button class="tab ${short?"on":""}" data-v="${routeFor(chosen,true)}">Shortlist</button>
+           <button class="tab ${S.view==='tracker'?'on':''}" data-v="tracker">Strategy Tracker</button>
            <a class="tab" style="text-decoration:none" href="greyhounds.html">Greyhounds</a>`;
   if (past.length) h += `<select class="tab ${past.includes(S.view)?"on":""}" id="past"><option value="">Past days</option>${past.map(d=>`<option value="${d}" ${d===S.view?"selected":""}>${nice(d)}</option>`).join("")}</select>`;
   h += `<button class="tab ${S.view==="perf"?"on":""}" data-v="perf">Performance</button><a class="tab" href="challenge.html" style="text-decoration:none">Challenge</a><a class="tab" href="ew.html" style="text-decoration:none">Each-way</a><a class="tab" href="share.html" style="text-decoration:none">Graphics</a>`;
@@ -243,6 +251,7 @@ function renderTabs(){
 async function render(){
   renderTabs();
   if (/^shortlist-\d{4}-\d{2}-\d{2}$/.test(S.view)) return renderShort(S.view.slice(10));
+  if (S.view === "tracker") return renderTracker();
   if (S.view === "perf") return renderPerf();
   const key=S.view;
   const doc=S.cards[key] || await getJSON("data/cards/"+key+".json").catch(()=>null);
@@ -452,6 +461,71 @@ function bodyHTML(r){
     </tbody></table></div>
     ${scored?`<p class="note"><span class="cell ok">green</span> fits the past winners' profile, <span class="cell no">red</span> doesn't. Score: 1 point each for age, weight${r.hcap?", rating":""}; +1 if the trainer, +1 if the jockey won a past running; +2 if the horse won it before. Purple trend lines and the small ✓ form ticks under each horse (placed last time, trainer in form, etc.), style tags and in-running tags help read the race but don't change the score: backtested 2018–26 they find more winners but at prices the market has already cut. ${t && !t.clear ? `${t.tied} runners share the top score, so there's no clear fit.` : ""}</p>`:""}`;
   return `<div class="grid2"><div>${ins}${paceHTML(r)}${ren}</div><div>${runners}</div></div>`;
+}
+
+const strategyRules = {
+  A:['Unchanged rating','All-weather · Same OR as the previous Flat run and a previous all-weather win within 30 yards of this trip.'],
+  B:['Wolverhampton','All-weather · The 1m 4f 51y trip at Wolverhampton, usually listed as 1m 4f.'],
+  C:['Same-class hurdles','Hurdles · Today’s class matches the previous hurdle race.']
+};
+function trackerStats(rows){
+  const settled=rows.filter(e=>['Won','Lost'].includes(e.status)&&e.bsp>1);
+  const races=new Map();
+  let wins=0;
+  for(const e of settled){
+    const race=e.date+' '+e.off+' '+e.course;
+    const gross=e.status==='Won'?e.bsp/(e.division||1)-1:-1;
+    if(e.status==='Won')wins++;
+    races.set(race,(races.get(race)||0)+gross-.05*Math.max(0,gross));
+  }
+  let net=0,peak=0,drawdown=0;
+  for(const [,pl] of [...races].sort(([a],[b])=>a.localeCompare(b))){
+    net+=pl;peak=Math.max(peak,net);drawdown=Math.max(drawdown,peak-net);
+  }
+  const n=settled.length;
+  const money=v=>(v<0?'−':'')+'£'+Math.abs(v).toFixed(2);
+  return {n,wins,net:money(net),rate:n?(100*wins/n).toFixed(1)+'%':'—',
+    roi:n?(100*net/n).toFixed(1)+'%':'—',dd:money(drawdown),
+    pending:rows.filter(e=>e.status!=='Void').length-n};
+}
+async function renderTracker(){
+  $("#sub").textContent="Strategy Tracker";
+  $("#app").innerHTML='<div class="empty">Loading the tracker…</div>';
+  const data=await getJSON('data/tracker.json').catch(()=>null);
+  if(S.view!=='tracker')return;
+  if(!data){$("#app").innerHTML='<div class="empty">Tracker data unavailable. Please refresh later.</div>';return}
+  const all=Object.values(data.entries).sort((a,b)=>b.date.localeCompare(a.date)||a.off.localeCompare(b.off));
+  const today=todayISO(),tm=addDays(today,1);
+  $("#sub").textContent='Strategy Tracker · Updated '+nice(data.updated.slice(0,10))+' '+data.updated.slice(11,16)+' UK';
+  const badges=e=>Object.keys(e.codes).map(c=>`<span class="pill n">${esc(c)}</span>`).join(' ');
+  const name=e=>`<b>${esc(e.horse)}</b> ${badges(e)}<div class="note">${Object.values(e.codes).map(esc).join(' · ')}</div>`;
+  const result=e=>e.status==='Void'?'Void':e.status==='Pending'?'Pending':esc(e.status)+(e.division>1&&e.status==='Won'?' · dead heat':'')+(e.bsp?' · BSP '+e.bsp.toFixed(2):' · awaiting BSP');
+  function dayPanel(day,label){
+    const d=data.reports.find(x=>x.date===day),preview=day!==today;
+    const list=preview?(d?.preview||[]):all.filter(e=>e.date===day);
+    return `<section class="panel"><h3>${label} · ${nice(day)}</h3>
+      ${list.map(e=>`<div class="trackLine"><strong>${esc(e.off)} ${esc(e.course)}</strong><div>${name(e)}</div><span>${preview?'Preview':result(e)}</span></div>`).join('')}
+      ${!d?'<p>Waiting for the latest card.</p>':!list.length?'<p>No qualifiers '+(preview?'in the preview.':'recorded today.')+'</p>':''}
+      ${d?`<details><summary>${d.checked} upcoming 5/5 runners checked · ${d.excluded.length} outside the strategies</summary>
+        ${d.excluded.map(e=>`<div class="trackLine"><span>${esc(e.off)} ${esc(e.course)}</span><b>${esc(e.horse)}</b><span>${esc(e.reason)}</span></div>`).join('')}
+      </details>`:''}
+      <div class="note"><a href="#${routeFor(day,true)}">Open shortlist</a> · ${preview?'Preview only. Rechecked on race day.':'Only pre-race entries count.'}</div></section>`;
+  }
+  const totals=trackerStats(all);
+  $("#app").innerHTML=`<div class="toolbar"><h2>Strategy Tracker</h2><span class="pill n">5/5 only</span><span class="dim">£1 win · Paper results since ${esc(data.start)}</span></div>
+    <div class="trackGrid">${Object.entries(strategyRules).map(([k,[title,rule]])=>`<section class="panel"><h3><span class="pill top">${k}</span> ${title}</h3><p>${rule}</p></section>`).join('')}</div>
+    <div class="trackGrid days">${dayPanel(today,'Today')}${dayPanel(tm,'Tomorrow')}</div>
+    <section class="panel"><h3>Forward results</h3>
+    <div class="scroll"><table><thead><tr><th>Strategy</th><th>Pending</th><th>Bets</th><th>Wins</th><th>Strike rate</th><th>Profit</th><th>ROI</th><th>Max drawdown</th></tr></thead>
+    <tbody>${['A','B','C','All'].map(k=>{
+      const t=k==='All'?totals:trackerStats(all.filter(e=>e.codes[k]));
+      return `<tr><td><b>${k==='All'?'Combined':k+' · '+strategyRules[k][0]}</b></td><td>${t.pending}</td><td>${t.n}</td><td>${t.wins}</td><td>${t.rate}</td><td>${t.net}</td><td>${t.roi}</td><td>${t.dd}</td></tr>`;
+    }).join('')}</tbody></table></div>
+    <p class="note">Combined counts each horse once per race. Pending includes missing results or prices. Void entries are excluded. Only settled bets with a verified Betfair starting price count towards returns.</p>
+    <details><summary>How results are calculated</summary><p>We log each horse at its first qualifying race-day check before the scheduled off. Tomorrow’s preview can change. No historical simulations are included.</p>
+    <p>Each bet stakes £1 at BSP, with 5% deducted from positive returns after dead-heat adjustments. Drawdown is the biggest fall from a previous profit peak after each race. Rounded trips use the course’s usual archived yardage where available. Gaps in prior form can leave a match unconfirmed.</p></details></section>
+    <section class="panel"><h3>Selection history</h3>${all.length?`<div class="scroll"><table><thead><tr><th>Race</th><th>Selection</th><th>Recorded (UK)</th><th>Result</th><th>Profit</th></tr></thead><tbody>
+    ${all.map(e=>`<tr><td>${esc(e.date)} · ${esc(e.off)}<br>${esc(e.course)}</td><td>${name(e)}</td><td>${esc(e.recorded.slice(0,16).replace('T',' '))}</td><td>${result(e)}</td><td>${trackerStats([e]).n?trackerStats([e]).net:'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p>Qualifiers will appear here with the time they were recorded.</p>'}</section>`;
 }
 
 async function renderPerf(){

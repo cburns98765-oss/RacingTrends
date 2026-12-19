@@ -19,6 +19,7 @@ settle() {
   bash scripts/rp.sh setup >/dev/null || return 1
   bash scripts/rp.sh results "$1" || echo "WARNING: results for $1 incomplete (exit $?) - using what was fetched"
   if ls work/results_*.csv >/dev/null 2>&1; then
+    "$PY" -m trends.tracker work/results_*.csv || echo "::warning::Tracker result import failed"
     "$PY" -m trends settle work/results_*.csv
   else
     echo "no results for $1 (no racing, or Racing Post refused the request)"
@@ -46,6 +47,8 @@ case "${1:-morning}" in
 esac
 
 "$PY" -m trends.declarations || echo "::warning::Horse declaration refresh failed"
+
+"$PY" -m trends.tracker || echo "::warning::Strategy tracker refresh failed"
 
 # Greyhound research runs independently of the horse calculations.
 ( "$PY" -m pip install --quiet --no-deps --only-binary=:all: --require-hashes --target work/greydeps -r grey/requirements.txt &&
