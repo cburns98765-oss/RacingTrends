@@ -30,3 +30,18 @@ class AnnualTests(unittest.TestCase):
         self.assertEqual(check(bad,bad,p),'wider')
         self.assertIsNone(check(bad,bad,bad))
         self.assertEqual(field[0]['status'],'Pass')
+
+    def test_yard_boundary(self):
+        for gap in (-31,-30,-6,0,6,30,31):
+            self.assertEqual(bool(self.select([row('2025-12-19',dist=10+gap/220)])),abs(gap)<=30)
+    def test_holiday(self):
+        self.assertFalse(self.select([row('2025-12-26')]))
+        self.assertEqual(self.select([row('2025-12-26'),row('2025-12-27')],date(2026,12,26)),[row('2025-12-26')])
+    def test_weekday(self):
+        saturday=row('2025-12-20')
+        self.assertEqual(self.select([row('2025-12-19'),saturday],date(2026,12,19)),[saturday])
+    def test_divisions(self):
+        one=row('2025-12-20',title='Old Name Handicap (Div 1)',name='oldname',id='1')
+        two=dict(one,title='Old Name Handicap (Div 2)',id='2')
+        third=dict(two,title='Other Handicap (Div 2)',name='other',id='3')
+        self.assertEqual(self.select([one,third,two,two]),[one,two])

@@ -125,16 +125,27 @@ def evidence(rows, renewal=False):
     return result
 
 
-def annual_rows(rows,when,race,limit,assumed):
-    """One closest eligible race per previous anniversary, even across New Year."""
-    if assumed or not race.get("class") or not limit:
-        return []
+def festive(d):
+    # Protect Christmas Eve, Christmas Day and Boxing Day as separate dates.
+    return d.day if d.month==12 and d.day in (24,25,26) else 0
+
+
+def fixture_rows(rows,when,race,*,same_title=False):
     selected={}
+    name=title(race.get("race_name",""))
+    if same_title and len(name)<=12:
+        return []
     for r in rows:
-        if (r["limit"]!=limit or r["kinds"]!=race.get("kinds",[])
-                or abs(r["dist"]-race["dist_f"])>0.0001):
+        if r["kinds"]!=race.get("kinds",[]):
+            continue
+        if same_title:
+            if r["name"]!=name:
+                continue
+        elif abs(round(r["dist"]*220)-round(race["dist_f"]*220))>30:
             continue
         d=U.parse_date(r["date"])
+        if festive(d)!=festive(when) or d>=when:
+            continue
         for year in (d.year-1,d.year,d.year+1):
             if year>=when.year:
                 continue
@@ -143,10 +154,34 @@ def annual_rows(rows,when,race,limit,assumed):
             except ValueError:
                 anniversary=when.replace(year=year,day=28)
             gap=abs((d-anniversary).days)
-            key=(gap,r["date"],r["off"],r["id"])
-            if gap<=14 and (year not in selected or key<selected[year][0]):
-                selected[year]=(key,r)
-    return [r for _,r in selected.values()]
+            if gap>(30 if same_title else 14):
+                continue
+            # Prefer the equivalent weekday, then the nearest meeting.
+            key=(d.weekday()!=when.weekday(),gap,abs(r["dist"]-race["dist_f"]),r["date"],r["off"],r["id"])
+            selected.setdefault(year,[]).append((key,r))
+    out=[]
+    for candidates in selected.values():
+        first=min(candidates,key=lambda pair:pair[0])[1]
+        out.append(first)
+        division=r'\bdiv(?:ision)?\s+([ivx]+|\d+)\b'
+        part=re.search(division,first.get("title",""),re.I)
+        if not part:
+            continue
+        seen={part[1].lower()}
+        for _,r in sorted(candidates,key=lambda pair:pair[0]):
+            if (r["date"],r["dist"],r["name"])!=(first["date"],first["dist"],first["name"]):
+                continue
+            m=re.search(division,r["title"],re.I)
+            if m and m[1].lower() not in seen:
+                out.append(r)
+                seen.add(m[1].lower())
+    return out
+
+
+def annual_rows(rows,when,race,limit,assumed):
+    if assumed or not race.get("class") or not limit:
+        return []
+    return fixture_rows([r for r in rows if r["limit"]==limit],when,race)
 
 
 def rank_field(field,strict,wider,flat,led,bias,annual=None):
@@ -255,16 +290,8 @@ class Archive:
                 and r["restriction"] == restriction and restriction
                 and limit and (r["limit"] == limit or (
                     race.get("region") in ("ire","ie") and not r["limit"] and r["top"] and top and abs(r["top"]-top) <= 3))]
-        name = title(race["race_name"])
         when = U.parse_date(race["date"])
-        exact = {}
-        for r in rows:
-            d = U.parse_date(r["date"])
-            gap = U.doy_gap(d,when)
-            if r["kinds"] == race.get("kinds",[]) and d.year < when.year and name == r["name"] and len(name)>12 and gap<=30:
-                if d.year not in exact or gap < exact[d.year][0]:
-                    exact[d.year] = (gap,r)
-        strict = evidence([r for _,r in exact.values()],True)
+        strict = evidence(fixture_rows(rows,when,race,same_title=True),True)
         annual = evidence(annual_rows(rows,when,race,limit,assumed),True)
         if assumed or not race.get("class"):
             annual["reason"]="Missing confirmed race conditions"
@@ -273,7 +300,7 @@ class Archive:
         front = sum(r["front"] for r in rows)
         bias = round(front*wider["total"]/(led*len(rows)),2) if led else None
         source=rank_field(field,strict,wider,flat,led,bias,annual)
-        return dict(source=source, annual=annual, exact=strict, wider=wider, restriction=restriction, limit=limit,
+        return dict(fixture_version=2, source=source, annual=annual, exact=strict, wider=wider, restriction=restriction, limit=limit,
                     assumed=assumed, proxy=sum(not r["limit"] for r in rows), bias=bias if flat else None, led=led, front=front, field=field)
 
     def publish(self, doc):
