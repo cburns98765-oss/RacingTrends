@@ -12,7 +12,7 @@ day() { "$PY" -c "import datetime as d; print((d.date.today()+d.timedelta(days=$
 today="$(day 0)"; yesterday="$(day -1)"; tomorrow="$(day 1)"
 rm -rf work && mkdir -p work
 
-settled() { "$PY" -c "import json,sys; d=json.load(open('docs/data/cards/$1.json')); sys.exit(0 if d.get('settled') else 1)" 2>/dev/null; }
+settled() { "$PY" -c "import json,sys; d=json.load(open('docs/data/cards/$1.json')); sys.exit(0 if d.get('settled') and len(d.get('results',{})) >= sum(len(m.get('races',[])) for m in d.get('meetings',[])) else 1)" 2>/dev/null; }
 
 settle() {
   if [ ! -f "docs/data/cards/$1.json" ]; then echo "no cards for $1 - nothing to settle"; return; fi
@@ -32,14 +32,25 @@ cards() {
   "$PY" -m trends cards "work/cards_$1.json" --date "$2"
 }
 
+# Revisit recent completed dates in both modes, including delayed post-midnight runs.
+# Bound retries to three days; missing or abandoned races cannot cause an endless crawl.
+for offset in -3 -2 -1; do
+  past="$(day "$offset")"
+  if [ -f "docs/data/cards/$past.json" ] && ! settled "$past"; then
+    settle "$past" || echo "::warning::Settlement failed for $past"
+  fi
+done
+
 case "${1:-morning}" in
   morning)
-    settled "$yesterday" && echo "$yesterday already settled" || settle "$yesterday" || echo "::warning::Settlement failed"
     cards today "$today" || echo "::warning::Today refresh failed"
     cards tomorrow "$tomorrow" || echo "::warning::Tomorrow refresh failed"
     ;;
   evening)
-    settle "$today" || echo "::warning::Settlement failed"
+    # A delayed evening run may execute before the current day has raced.
+    if [[ "$(date +%H%M)" > "2139" ]]; then
+      settle "$today" || echo "::warning::Settlement failed"
+    fi
     if [ ! -s "docs/data/cards/$today.json" ]; then cards today "$today" || echo "::warning::Missing today"; fi
     cards tomorrow "$tomorrow" || echo "::warning::Tomorrow refresh failed"
     ;;

@@ -118,7 +118,47 @@ def _sff_row(r, type_from_name=False):
     }
 
 
+def card_index(day, card_dir):
+    """Index unambiguous saved races by course and exact scheduled off."""
+    try:
+        with open(os.path.join(card_dir, day + ".json"), encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+    index = {}
+    for m in doc.get("meetings", []):
+        for race in m.get("races", []):
+            key = U.course_name_key(race.get("course")), str(race.get("off", ""))[:5]
+            index[key] = race if key not in index else None
+    return index
+
+
+def fix_aw_type(row, indexes, card_dir):
+    """Repair a scraper NH Flat fallback only when the same AW card says Flat."""
+    kind = U.pick(row, "type", "race_type", default="")
+    course = U.pick(row, "course", "course_name", default="")
+    if U.race_type(kind) != "nhf" or U.surface(row.get("surface"), course, row.get("going")) != "aw":
+        return False
+    # Do not override an explicit National Hunt race title.
+    if U.race_type(None, U.pick(row, "race_name", "race", "title", default="")) != "flat":
+        return False
+    try:
+        day = U.parse_date(row.get("date")).isoformat()
+    except (ValueError, TypeError, AttributeError):
+        return False
+    if day not in indexes:
+        indexes[day] = card_index(day, card_dir)
+    key = U.course_name_key(course), str(U.pick(row, "off", "off_time", "time", default=""))[:5]
+    card = indexes[day].get(key)
+    if card and card.get("type") == "flat" and card.get("surface") == "aw":
+        row["type"] = "Flat" if kind != "nhf" else "flat"
+        return True
+    return False
+
+
 def _rows(paths, seen_cols):
+    indexes = {}
+    card_dir = os.path.join(os.environ.get("RT_SITE", "docs"), "data", "cards")
     for p in paths:
         with _open_text(p) as fh:
             reader = csv.DictReader(fh)
@@ -131,6 +171,8 @@ def _rows(paths, seen_cols):
                 continue
             sff = "FPos" in cols and "HorseName" in cols
             for row in reader:
+                if not sff:
+                    fix_aw_type(row, indexes, card_dir)
                 yield _sff_row(row) if sff else row
 
 
