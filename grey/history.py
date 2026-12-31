@@ -96,15 +96,28 @@ def northern(text,track):
         else:
             yield r,{int(t):name.title() for t,name in traps if name!='VACANT'}
 
+def filename_date(rel):
+    # Track filenames may omit leading zeroes. Match a complete calendar date,
+    # not a substring of another day (e.g. 1 January vs 11 January).
+    matches=re.findall(r'(?<!\d)(\d{1,2})-(\d{1,2})-(\d{4})(?!\d)',rel.rsplit('/',1)[-1])
+    if len(matches)!=1:
+        return None
+    d,m,y=map(int,matches[0])
+    try:
+        return datetime(y,m,d).date()
+    except ValueError:
+        return None
+
 def north_guides(track,days,html,base,get,make):
     found={}
     for rel in re.findall(r'href="(/[^"]+racecard\.pdf)"',html,re.I):
-        if not any(day.strftime('%d-%m-%Y') in rel for day in days):
+        expected=filename_date(rel)
+        if expected not in days:
             continue
         try:
             text='\n'.join(p.extract_text() for p in PdfReader(io.BytesIO(get(urljoin(base,rel)))).pages)
             day=report_day(text)
-            if day not in days or day.strftime('%d-%m-%Y') not in rel:
+            if day != expected:
                 continue
             for r,names in northern(text,track):
                 if not re.fullmatch(r'[ABDS]\d+',r['grade']):
