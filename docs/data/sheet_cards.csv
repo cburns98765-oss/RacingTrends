@@ -1,531 +1,4 @@
 Date,Course,Time,Horse
-2027-01-01,Catterick,12:15,Camino Del Ray
-2027-01-01,Catterick,12:15,Falcon Nine
-2027-01-01,Catterick,12:15,Free World
-2027-01-01,Catterick,12:15,Hotissimo
-2027-01-01,Catterick,12:15,Kourpluvix
-2027-01-01,Catterick,12:15,Wicklow Way
-2027-01-01,Catterick,12:50,Carthusian
-2027-01-01,Catterick,12:50,Dshipdatnevrsailed
-2027-01-01,Catterick,12:50,Gogether Josepi
-2027-01-01,Catterick,12:50,Lord du Gouet
-2027-01-01,Catterick,12:50,Penny Rocket
-2027-01-01,Catterick,12:50,Yashin
-2027-01-01,Catterick,13:25,Don't Cheddar Tear
-2027-01-01,Catterick,13:25,Eastern Storm
-2027-01-01,Catterick,13:25,Empty Nest
-2027-01-01,Catterick,13:25,Huit Reflets
-2027-01-01,Catterick,13:25,Knacker Trapper
-2027-01-01,Catterick,13:25,Tigga Time
-2027-01-01,Catterick,14:00,Bodygroove
-2027-01-01,Catterick,14:00,Bollin Neil
-2027-01-01,Catterick,14:00,Dillarchie
-2027-01-01,Catterick,14:00,Laysoft
-2027-01-01,Catterick,14:00,Matoury
-2027-01-01,Catterick,14:00,Monsieur Le Fuzz
-2027-01-01,Catterick,14:00,Moonlightinthepark
-2027-01-01,Catterick,14:00,Moro Rock
-2027-01-01,Catterick,14:00,Pop The Question
-2027-01-01,Catterick,14:00,Rebel Intentions
-2027-01-01,Catterick,14:35,Ask A Sainte
-2027-01-01,Catterick,14:35,Blazing Duke
-2027-01-01,Catterick,14:35,Myrighthandman
-2027-01-01,Catterick,14:35,Prospect House
-2027-01-01,Catterick,14:35,Red Trail
-2027-01-01,Catterick,14:35,Zara's Universe
-2027-01-01,Catterick,15:10,Cape Warrior
-2027-01-01,Catterick,15:10,Character Testing
-2027-01-01,Catterick,15:10,Dilly's Gunner
-2027-01-01,Catterick,15:10,Elemental Eye
-2027-01-01,Catterick,15:10,Hurlyburly
-2027-01-01,Catterick,15:10,Langton Wold
-2027-01-01,Catterick,15:10,Maple
-2027-01-01,Catterick,15:10,Raging Al
-2027-01-01,Cheltenham,12:10,Asamahleroffact
-2027-01-01,Cheltenham,12:10,Broadway Dreamer
-2027-01-01,Cheltenham,12:10,C Pas Possible
-2027-01-01,Cheltenham,12:10,Cool Customer
-2027-01-01,Cheltenham,12:10,Did I Ask You That
-2027-01-01,Cheltenham,12:10,Hercules Honour
-2027-01-01,Cheltenham,12:10,Micky Haller
-2027-01-01,Cheltenham,12:10,Moments Away
-2027-01-01,Cheltenham,12:10,Par Avion
-2027-01-01,Cheltenham,12:10,Peace Pebble
-2027-01-01,Cheltenham,12:10,Push The Limit
-2027-01-01,Cheltenham,12:10,Seanchai
-2027-01-01,Cheltenham,12:10,Shout For A Jury
-2027-01-01,Cheltenham,12:10,Smithytown
-2027-01-01,Cheltenham,12:45,City Chief
-2027-01-01,Cheltenham,12:45,El Capitaine
-2027-01-01,Cheltenham,12:45,Iron Bridge
-2027-01-01,Cheltenham,12:45,Masaccio
-2027-01-01,Cheltenham,12:45,New Order
-2027-01-01,Cheltenham,12:45,Nocte Volatus
-2027-01-01,Cheltenham,12:45,Zertakt
-2027-01-01,Cheltenham,13:20,Kingland
-2027-01-01,Cheltenham,13:20,Lucky Place
-2027-01-01,Cheltenham,13:20,Lud'or
-2027-01-01,Cheltenham,13:20,The New Lion
-2027-01-01,Cheltenham,13:55,Barlovento
-2027-01-01,Cheltenham,13:55,Gemirande
-2027-01-01,Cheltenham,13:55,Horantzau d'Airy
-2027-01-01,Cheltenham,13:55,Juby Ball
-2027-01-01,Cheltenham,13:55,Knight of Allen
-2027-01-01,Cheltenham,13:55,Le Beau Madrik
-2027-01-01,Cheltenham,13:55,Mambonumberfive
-2027-01-01,Cheltenham,13:55,Matata
-2027-01-01,Cheltenham,13:55,Norn Iron
-2027-01-01,Cheltenham,14:30,A Perfect Day
-2027-01-01,Cheltenham,14:30,Deep Cave
-2027-01-01,Cheltenham,14:30,Doughmore Bay
-2027-01-01,Cheltenham,14:30,Freshers Week
-2027-01-01,Cheltenham,14:30,Gold For Alec
-2027-01-01,Cheltenham,14:30,Hillberry Hill
-2027-01-01,Cheltenham,14:30,Horaces Pearl
-2027-01-01,Cheltenham,14:30,Kalium
-2027-01-01,Cheltenham,14:30,Moon Rocket
-2027-01-01,Cheltenham,14:30,Spike Jones
-2027-01-01,Cheltenham,15:05,Act of Innocence
-2027-01-01,Cheltenham,15:05,Favour And Fortune
-2027-01-01,Cheltenham,15:05,Kalkbrenner
-2027-01-01,Cheltenham,15:05,O'Moore Park
-2027-01-01,Cheltenham,15:35,Admiral Guinness
-2027-01-01,Cheltenham,15:35,Al Capony
-2027-01-01,Cheltenham,15:35,Folkham
-2027-01-01,Cheltenham,15:35,Golden Henry
-2027-01-01,Cheltenham,15:35,Grandads Gift
-2027-01-01,Cheltenham,15:35,Hayati
-2027-01-01,Cheltenham,15:35,Ignite The Night
-2027-01-01,Cheltenham,15:35,Last of My Kind
-2027-01-01,Cheltenham,15:35,Logical Dreamer
-2027-01-01,Cheltenham,15:35,Lord Lightning
-2027-01-01,Cheltenham,15:35,Marcus Vitruvius
-2027-01-01,Cheltenham,15:35,Nelouba
-2027-01-01,Cheltenham,15:35,Nostrae de Cougny
-2027-01-01,Cheltenham,15:35,Snicket
-2027-01-01,Cheltenham,15:35,Vegas Gold
-2027-01-01,Cheltenham,15:35,Vendor
-2027-01-01,Exeter,11:45,Bonza Boy
-2027-01-01,Exeter,11:45,Exmoor Forest
-2027-01-01,Exeter,11:45,Georges Street
-2027-01-01,Exeter,11:45,John W Creasy
-2027-01-01,Exeter,11:45,Korus
-2027-01-01,Exeter,11:45,Lacrima
-2027-01-01,Exeter,11:45,Purple Owl
-2027-01-01,Exeter,11:45,Senor Diaz
-2027-01-01,Exeter,12:20,Clemcos Revenge
-2027-01-01,Exeter,12:20,Diamond Lily
-2027-01-01,Exeter,12:20,Eagles Promise
-2027-01-01,Exeter,12:20,Feral Finch
-2027-01-01,Exeter,12:20,Guste's Dance
-2027-01-01,Exeter,12:20,I'llhaveabitofthat
-2027-01-01,Exeter,12:20,Knight Crossing
-2027-01-01,Exeter,12:20,La Dame Ecarlate
-2027-01-01,Exeter,12:20,La Fille Friday
-2027-01-01,Exeter,12:20,Made For Mary
-2027-01-01,Exeter,12:20,Newbridge
-2027-01-01,Exeter,12:20,Oh My Jenny
-2027-01-01,Exeter,12:20,Rosie's Honour
-2027-01-01,Exeter,12:55,Back To Bratton
-2027-01-01,Exeter,12:55,Bears Socks
-2027-01-01,Exeter,12:55,Champ Kabai
-2027-01-01,Exeter,12:55,Charles Kickham
-2027-01-01,Exeter,12:55,Exit Strategy
-2027-01-01,Exeter,12:55,Gaelic Storm
-2027-01-01,Exeter,12:55,Hoo's The Jet
-2027-01-01,Exeter,12:55,Irish Ocean
-2027-01-01,Exeter,12:55,Ja Klipdrift
-2027-01-01,Exeter,12:55,Jacks Brother
-2027-01-01,Exeter,12:55,Magimax
-2027-01-01,Exeter,12:55,Our Rollo
-2027-01-01,Exeter,12:55,Quickkick
-2027-01-01,Exeter,12:55,Roxy Rocks
-2027-01-01,Exeter,12:55,Sub Editor
-2027-01-01,Exeter,12:55,Surroundmecomrades
-2027-01-01,Exeter,13:30,Badbury Rings
-2027-01-01,Exeter,13:30,Billy Boi Blue
-2027-01-01,Exeter,13:30,Bold Endeavour
-2027-01-01,Exeter,13:30,Draco Malfoy
-2027-01-01,Exeter,13:30,Gingerbred
-2027-01-01,Exeter,13:30,Lightonthewing
-2027-01-01,Exeter,13:30,Snapdance
-2027-01-01,Exeter,14:05,Basman Palace
-2027-01-01,Exeter,14:05,Blue In The West
-2027-01-01,Exeter,14:05,Bredon Hill Dart
-2027-01-01,Exeter,14:05,Burning Embers
-2027-01-01,Exeter,14:05,Can You Hear Me
-2027-01-01,Exeter,14:05,Crystal Orchard
-2027-01-01,Exeter,14:05,Dish of The Day
-2027-01-01,Exeter,14:05,Gold Hill
-2027-01-01,Exeter,14:05,Highbury Hill
-2027-01-01,Exeter,14:05,King's Consort
-2027-01-01,Exeter,14:05,Locked Down Lad
-2027-01-01,Exeter,14:05,Morissette
-2027-01-01,Exeter,14:05,Prince Rhinegold
-2027-01-01,Exeter,14:05,The Padster
-2027-01-01,Exeter,14:05,Timmie Two
-2027-01-01,Exeter,14:05,Topsham Tide
-2027-01-01,Exeter,14:40,Berkenshtaaap
-2027-01-01,Exeter,14:40,In Limbo
-2027-01-01,Exeter,14:40,Jus de Citron
-2027-01-01,Exeter,14:40,King of The Lake
-2027-01-01,Exeter,14:40,Kloth of Utopia
-2027-01-01,Exeter,14:40,Legendary Luke
-2027-01-01,Exeter,14:40,Lucky Bere
-2027-01-01,Exeter,14:40,Royal Way
-2027-01-01,Exeter,14:40,Sea Warrior
-2027-01-01,Exeter,14:40,Sinchi Roca
-2027-01-01,Exeter,15:15,Call Me Colin
-2027-01-01,Exeter,15:15,Crystal Wings
-2027-01-01,Exeter,15:15,Forever Looking
-2027-01-01,Exeter,15:15,Hawkpitt
-2027-01-01,Exeter,15:15,Hottentotta
-2027-01-01,Exeter,15:15,Iced Spirit
-2027-01-01,Exeter,15:15,Lord Max
-2027-01-01,Exeter,15:15,Lunar Boss
-2027-01-01,Exeter,15:15,Noble Viking
-2027-01-01,Exeter,15:15,Oakworth
-2027-01-01,Exeter,15:15,Piran Moon
-2027-01-01,Exeter,15:15,Richmond Park
-2027-01-01,Exeter,15:15,Santino
-2027-01-01,Exeter,15:15,Too Many Acres
-2027-01-01,Exeter,15:15,Waddle I Do
-2027-01-01,Musselburgh,12:25,Bokei
-2027-01-01,Musselburgh,12:25,Chico Dorado
-2027-01-01,Musselburgh,12:25,Guevara
-2027-01-01,Musselburgh,12:25,Jambearee
-2027-01-01,Musselburgh,12:25,King of Roses
-2027-01-01,Musselburgh,12:25,Northern Man
-2027-01-01,Musselburgh,12:25,Rochfortbridge
-2027-01-01,Musselburgh,13:00,Chumlee
-2027-01-01,Musselburgh,13:00,Jericoacoara
-2027-01-01,Musselburgh,13:00,Miss Arabella
-2027-01-01,Musselburgh,13:00,Soldier In Mayo
-2027-01-01,Musselburgh,13:00,The Hatchet
-2027-01-01,Musselburgh,13:00,Wearelongterm
-2027-01-01,Musselburgh,13:35,Encanto Bruno
-2027-01-01,Musselburgh,13:35,Fasol
-2027-01-01,Musselburgh,13:35,Indian River
-2027-01-01,Musselburgh,13:35,Sanilam
-2027-01-01,Musselburgh,13:35,Scots Poet
-2027-01-01,Musselburgh,13:35,Wendrock
-2027-01-01,Musselburgh,13:35,Wise Eagle
-2027-01-01,Musselburgh,14:10,Dr T J Eckleburg
-2027-01-01,Musselburgh,14:10,Dubai Days
-2027-01-01,Musselburgh,14:10,Go West
-2027-01-01,Musselburgh,14:10,Intense Approach
-2027-01-01,Musselburgh,14:10,Jet To Vegas
-2027-01-01,Musselburgh,14:46,Agent Tequila
-2027-01-01,Musselburgh,14:46,Bollin Matilda
-2027-01-01,Musselburgh,14:46,Jem In Em
-2027-01-01,Musselburgh,14:46,Lester Mail
-2027-01-01,Musselburgh,14:46,Reflection of You
-2027-01-01,Musselburgh,14:46,Sledgehammer
-2027-01-01,Musselburgh,14:46,Snowrocco
-2027-01-01,Musselburgh,14:46,The Final Word
-2027-01-01,Musselburgh,15:20,Bel Amigo
-2027-01-01,Musselburgh,15:20,Boston Jury
-2027-01-01,Musselburgh,15:20,Courageous Strike
-2027-01-01,Musselburgh,15:20,Heart Above
-2027-01-01,Musselburgh,15:20,Liberty Coach
-2027-01-01,Musselburgh,15:20,Lips Freedom
-2027-01-01,Musselburgh,15:20,Magnolia
-2027-01-01,Musselburgh,15:20,Military Cross
-2027-01-01,Musselburgh,15:20,Moon Reign
-2027-01-01,Musselburgh,15:20,Star of Guiting
-2027-01-01,Newcastle (AW),13:44,Geo
-2027-01-01,Newcastle (AW),13:44,Golspie
-2027-01-01,Newcastle (AW),13:44,Haveyoumissedme
-2027-01-01,Newcastle (AW),13:44,Humble Spark
-2027-01-01,Newcastle (AW),13:44,Rory's Gold
-2027-01-01,Newcastle (AW),13:44,Seventy
-2027-01-01,Newcastle (AW),13:44,Titian
-2027-01-01,Newcastle (AW),14:19,Alpine Sierra
-2027-01-01,Newcastle (AW),14:19,Angelardo
-2027-01-01,Newcastle (AW),14:19,Annandale
-2027-01-01,Newcastle (AW),14:19,Bruce Banner
-2027-01-01,Newcastle (AW),14:19,Eagles Dream
-2027-01-01,Newcastle (AW),14:19,Habari
-2027-01-01,Newcastle (AW),14:19,Jedhi Knight
-2027-01-01,Newcastle (AW),14:19,Letmeseethecolts
-2027-01-01,Newcastle (AW),14:19,Mazza
-2027-01-01,Newcastle (AW),14:19,Prince Achille
-2027-01-01,Newcastle (AW),14:19,Spirit of Nature
-2027-01-01,Newcastle (AW),14:19,Titainium
-2027-01-01,Newcastle (AW),14:53,Best Believe
-2027-01-01,Newcastle (AW),14:53,Blowing Up A Storm
-2027-01-01,Newcastle (AW),14:53,Goldtrader
-2027-01-01,Newcastle (AW),14:53,Just Be Kaz
-2027-01-01,Newcastle (AW),14:53,Maiden's Bower
-2027-01-01,Newcastle (AW),14:53,Mecca's Symphony
-2027-01-01,Newcastle (AW),14:53,Menekse
-2027-01-01,Newcastle (AW),14:53,On Top Secret
-2027-01-01,Newcastle (AW),14:53,One Flash
-2027-01-01,Newcastle (AW),14:53,Pintatthepike
-2027-01-01,Newcastle (AW),15:29,Ashen
-2027-01-01,Newcastle (AW),15:29,Fenlander
-2027-01-01,Newcastle (AW),15:29,Herakles
-2027-01-01,Newcastle (AW),15:29,Hunky Dory
-2027-01-01,Newcastle (AW),15:29,Little Mi Mi
-2027-01-01,Newcastle (AW),15:29,Our Absent Friends
-2027-01-01,Newcastle (AW),15:29,Paddy's Day
-2027-01-01,Newcastle (AW),15:29,Sugar Baby
-2027-01-01,Newcastle (AW),15:29,Teardrops
-2027-01-01,Newcastle (AW),15:29,Wen Moon
-2027-01-01,Newcastle (AW),16:00,Bajan Bandit
-2027-01-01,Newcastle (AW),16:00,Barleybrown
-2027-01-01,Newcastle (AW),16:00,Dragonflame
-2027-01-01,Newcastle (AW),16:00,Francesi
-2027-01-01,Newcastle (AW),16:00,Izzari
-2027-01-01,Newcastle (AW),16:00,Poppeye
-2027-01-01,Newcastle (AW),16:00,Sea Legend
-2027-01-01,Newcastle (AW),16:00,Second Fiddle
-2027-01-01,Newcastle (AW),16:00,Starliner
-2027-01-01,Newcastle (AW),16:30,Abu Royal
-2027-01-01,Newcastle (AW),16:30,Ana Emaraaty
-2027-01-01,Newcastle (AW),16:30,Archangel Josepi
-2027-01-01,Newcastle (AW),16:30,Bosom Pals
-2027-01-01,Newcastle (AW),16:30,Concert Boy
-2027-01-01,Newcastle (AW),16:30,Ice Show
-2027-01-01,Newcastle (AW),16:30,Marlena's Prince
-2027-01-01,Newcastle (AW),16:30,Nakatomi
-2027-01-01,Newcastle (AW),16:30,Southern Warrior
-2027-01-01,Newcastle (AW),16:30,Trais Fluors
-2027-01-01,Newcastle (AW),16:30,Union Island
-2027-01-01,Newcastle (AW),16:30,Walk On Walk On
-2027-01-01,Newcastle (AW),17:00,Ay Gee Ell
-2027-01-01,Newcastle (AW),17:00,Devil's Angel
-2027-01-01,Newcastle (AW),17:00,Golden Havana
-2027-01-01,Newcastle (AW),17:00,Henery Hawk
-2027-01-01,Newcastle (AW),17:00,Knicks
-2027-01-01,Newcastle (AW),17:00,Powernap
-2027-01-01,Newcastle (AW),17:00,Uncle Sam
-2027-01-01,Newcastle (AW),17:00,Water of Leith
-2027-01-01,Newcastle (AW),17:30,Auntie Jo
-2027-01-01,Newcastle (AW),17:30,Bibendum
-2027-01-01,Newcastle (AW),17:30,Bonito Cavalo
-2027-01-01,Newcastle (AW),17:30,Ellie's de Vega
-2027-01-01,Newcastle (AW),17:30,Havanagreattime
-2027-01-01,Newcastle (AW),17:30,Lord Abama
-2027-01-01,Newcastle (AW),17:30,Pickersgill
-2027-01-01,Newcastle (AW),17:30,Siviez
-2027-01-01,Southwell (AW),13:15,A'Ellie
-2027-01-01,Southwell (AW),13:15,Fridaysman
-2027-01-01,Southwell (AW),13:15,Last Man Standing
-2027-01-01,Southwell (AW),13:15,Lord d'Or
-2027-01-01,Southwell (AW),13:15,Makingplansfor
-2027-01-01,Southwell (AW),13:15,Medaali
-2027-01-01,Southwell (AW),13:15,Shah
-2027-01-01,Southwell (AW),13:15,The Kemble Brewery
-2027-01-01,Southwell (AW),13:15,Zaffiro
-2027-01-01,Southwell (AW),13:50,Aequitas
-2027-01-01,Southwell (AW),13:50,Allaire
-2027-01-01,Southwell (AW),13:50,Bintnaseefa
-2027-01-01,Southwell (AW),13:50,Caramay
-2027-01-01,Southwell (AW),13:50,Darn Hot Dame
-2027-01-01,Southwell (AW),13:50,Helga
-2027-01-01,Southwell (AW),13:50,Maneater
-2027-01-01,Southwell (AW),13:50,Melody de Vega
-2027-01-01,Southwell (AW),13:50,Sibling Rivelry
-2027-01-01,Southwell (AW),14:25,Boubyan
-2027-01-01,Southwell (AW),14:25,Glyndwr
-2027-01-01,Southwell (AW),14:25,Hitched
-2027-01-01,Southwell (AW),14:25,King Casper
-2027-01-01,Southwell (AW),14:25,Mr Keble
-2027-01-01,Southwell (AW),14:25,One Smack Mac
-2027-01-01,Southwell (AW),15:00,Angel Sense
-2027-01-01,Southwell (AW),15:00,Lord Ragnar
-2027-01-01,Southwell (AW),15:00,My A'Ali Baba
-2027-01-01,Southwell (AW),15:00,Palms Oasis
-2027-01-01,Southwell (AW),15:00,Zambezi Shark
-2027-01-01,Southwell (AW),15:39,Amada Mila
-2027-01-01,Southwell (AW),15:39,Aurora Majesty
-2027-01-01,Southwell (AW),15:39,Cavallo Bay
-2027-01-01,Southwell (AW),15:39,Dapper Guest
-2027-01-01,Southwell (AW),15:39,Goldwork
-2027-01-01,Southwell (AW),15:39,Kodi Lion
-2027-01-01,Southwell (AW),15:39,Legal Reform
-2027-01-01,Southwell (AW),15:39,Montassib
-2027-01-01,Southwell (AW),15:39,Sword
-2027-01-01,Southwell (AW),15:39,The Watcher
-2027-01-01,Southwell (AW),15:39,Walsingham
-2027-01-01,Southwell (AW),15:39,Yorkshire
-2027-01-01,Southwell (AW),16:10,Artagnan
-2027-01-01,Southwell (AW),16:10,Caviar Cowboy
-2027-01-01,Southwell (AW),16:10,Evening Blues
-2027-01-01,Southwell (AW),16:10,Irish Nectar
-2027-01-01,Southwell (AW),16:10,Jel Pepper
-2027-01-01,Southwell (AW),16:10,Kolkata Knight
-2027-01-01,Southwell (AW),16:10,Leading Times
-2027-01-01,Southwell (AW),16:10,Pietro
-2027-01-01,Southwell (AW),16:10,Sea Cookie
-2027-01-01,Southwell (AW),16:10,Supreme King
-2027-01-01,Southwell (AW),16:10,Tip Foster
-2027-01-01,Southwell (AW),16:10,Weffaag
-2027-01-01,Southwell (AW),16:45,Ancient State
-2027-01-01,Southwell (AW),16:45,Elara May
-2027-01-01,Southwell (AW),16:45,Elyam
-2027-01-01,Southwell (AW),16:45,Fivethousandtoone
-2027-01-01,Southwell (AW),16:45,Germanic
-2027-01-01,Southwell (AW),16:45,Kylian
-2027-01-01,Southwell (AW),16:45,Law of Average
-2027-01-01,Southwell (AW),16:45,Rhythm N Hooves
-2027-01-01,Southwell (AW),16:45,Tatterstall
-2027-01-01,Southwell (AW),16:45,Veblen Good
-2027-01-01,Tramore,12:02,Among The Pines
-2027-01-01,Tramore,12:02,Ballydawley
-2027-01-01,Tramore,12:02,Broadway Ted
-2027-01-01,Tramore,12:02,Gaelic Moon
-2027-01-01,Tramore,12:02,Grandioso
-2027-01-01,Tramore,12:02,Legionnaire Forez
-2027-01-01,Tramore,12:02,Lucky Valley
-2027-01-01,Tramore,12:02,Mineola Farloe
-2027-01-01,Tramore,12:02,Modcon
-2027-01-01,Tramore,12:02,Morris From Mayo
-2027-01-01,Tramore,12:02,Nells Princess
-2027-01-01,Tramore,12:02,Prophet's Path
-2027-01-01,Tramore,12:02,Saint Herblaine
-2027-01-01,Tramore,12:02,She'stakingchances
-2027-01-01,Tramore,12:02,Tarasorder
-2027-01-01,Tramore,12:02,Thyer
-2027-01-01,Tramore,12:02,Way With Words
-2027-01-01,Tramore,12:02,Well Eliot
-2027-01-01,Tramore,12:37,Boo Radley
-2027-01-01,Tramore,12:37,Colesberg
-2027-01-01,Tramore,12:37,Faithful Follower
-2027-01-01,Tramore,12:37,Kimy
-2027-01-01,Tramore,12:37,Lanzhou
-2027-01-01,Tramore,12:37,Rockbrook
-2027-01-01,Tramore,12:37,Stepdance
-2027-01-01,Tramore,13:10,Barna
-2027-01-01,Tramore,13:10,Bridgie Browne
-2027-01-01,Tramore,13:10,Captains Speech
-2027-01-01,Tramore,13:10,Flashy Fred
-2027-01-01,Tramore,13:10,High Kick Kev
-2027-01-01,Tramore,13:10,Josh's Jury
-2027-01-01,Tramore,13:10,Manuscrit
-2027-01-01,Tramore,13:10,Marie D'angos
-2027-01-01,Tramore,13:10,River Kingdom
-2027-01-01,Tramore,13:10,Soldiering Home
-2027-01-01,Tramore,13:45,Cloonbonniffe
-2027-01-01,Tramore,13:45,Deep Warrior
-2027-01-01,Tramore,13:45,Esticky End
-2027-01-01,Tramore,13:45,Johnny Cakes
-2027-01-01,Tramore,13:45,Jonzac
-2027-01-01,Tramore,13:45,Lord De Choisel
-2027-01-01,Tramore,13:45,Man Down
-2027-01-01,Tramore,13:45,Menas Miracle
-2027-01-01,Tramore,13:45,Miss Lia
-2027-01-01,Tramore,13:45,Mister Vic
-2027-01-01,Tramore,13:45,Mullanour
-2027-01-01,Tramore,13:45,Ray Gun
-2027-01-01,Tramore,13:45,Rebel Queen
-2027-01-01,Tramore,13:45,Roccabaker
-2027-01-01,Tramore,13:45,Scathach
-2027-01-01,Tramore,13:45,The Cobblers Wife
-2027-01-01,Tramore,13:45,The Ducks Walk
-2027-01-01,Tramore,13:45,Toor Moon
-2027-01-01,Tramore,13:45,Western Opera
-2027-01-01,Tramore,14:20,Better Days Ahead
-2027-01-01,Tramore,14:20,Champ Kiely
-2027-01-01,Tramore,14:20,Ile Atlantique
-2027-01-01,Tramore,14:20,Impaire Et Passe
-2027-01-01,Tramore,14:20,Lecky Watson
-2027-01-01,Tramore,14:20,Soldier In Milan
-2027-01-01,Tramore,14:20,Stellar Story
-2027-01-01,Tramore,14:20,The Big Westerner
-2027-01-01,Tramore,14:55,Beyond Your Dreams
-2027-01-01,Tramore,14:55,Butter Fingers
-2027-01-01,Tramore,14:55,Courtbrack Boy
-2027-01-01,Tramore,14:55,Johnny Blue
-2027-01-01,Tramore,14:55,King In Love
-2027-01-01,Tramore,14:55,Lady Felicia
-2027-01-01,Tramore,14:55,Rightfolksplease
-2027-01-01,Tramore,14:55,Strutter
-2027-01-01,Tramore,14:55,The Monkey Pole
-2027-01-01,Tramore,15:30,Annie Questions
-2027-01-01,Tramore,15:30,Another Ocana
-2027-01-01,Tramore,15:30,Ballinaboola Gold
-2027-01-01,Tramore,15:30,Brown Boots
-2027-01-01,Tramore,15:30,Drumadeise
-2027-01-01,Tramore,15:30,Grange Soldier
-2027-01-01,Tramore,15:30,Island McCoo
-2027-01-01,Tramore,15:30,Kyle Valley
-2027-01-01,Tramore,15:30,Maciver
-2027-01-01,Tramore,15:30,Nolans Rocco
-2027-01-01,Tramore,15:30,Notimelikedpresent
-2027-01-01,Tramore,15:30,Onefortheditch
-2027-01-01,Tramore,15:30,Orlando Spirit
-2027-01-01,Tramore,15:30,Revolut Ned
-2027-01-01,Tramore,15:30,Tullabrack Lad
-2027-01-01,Tramore,15:30,Urbs Intacta Manet
-2027-01-01,Tramore,15:30,Whiskey Serenade
-2027-01-01,Windsor,11:55,Loughmourne
-2027-01-01,Windsor,11:55,Mon Inconnue
-2027-01-01,Windsor,11:55,New Rules
-2027-01-01,Windsor,11:55,Port Glen One
-2027-01-01,Windsor,11:55,Spare The Voice
-2027-01-01,Windsor,12:30,Across Earth
-2027-01-01,Windsor,12:30,Air Apparent
-2027-01-01,Windsor,12:30,Handmedownastar
-2027-01-01,Windsor,12:30,Jamada
-2027-01-01,Windsor,12:30,Jhentong Enki
-2027-01-01,Windsor,12:30,Kel du Large
-2027-01-01,Windsor,12:30,Minella Marathon
-2027-01-01,Windsor,12:30,Soldier's Leap
-2027-01-01,Windsor,13:05,Blue Carpet
-2027-01-01,Windsor,13:05,Caldwell Potter
-2027-01-01,Windsor,13:05,East India Express
-2027-01-01,Windsor,13:05,Guard Duty
-2027-01-01,Windsor,13:05,Indeevar Bleu
-2027-01-01,Windsor,13:05,Kateira
-2027-01-01,Windsor,13:05,Kocktail Bleu
-2027-01-01,Windsor,13:05,Listentoyourheart
-2027-01-01,Windsor,13:05,Macktoad
-2027-01-01,Windsor,13:05,Manlaga
-2027-01-01,Windsor,13:05,Minella Yoga
-2027-01-01,Windsor,13:05,Norman Fletcher
-2027-01-01,Windsor,13:05,Sherminator
-2027-01-01,Windsor,13:38,Annual Invitation
-2027-01-01,Windsor,13:38,Cheap Sandwiches
-2027-01-01,Windsor,13:38,Future Times
-2027-01-01,Windsor,13:38,Ghost Dancing
-2027-01-01,Windsor,13:38,Happy Chandler
-2027-01-01,Windsor,13:38,He's Tailor Made
-2027-01-01,Windsor,13:38,Look This Way
-2027-01-01,Windsor,13:38,Saccary
-2027-01-01,Windsor,13:38,Shirleynightingale
-2027-01-01,Windsor,13:38,Talap
-2027-01-01,Windsor,13:38,Tobi Kanobee
-2027-01-01,Windsor,13:38,Troy Story
-2027-01-01,Windsor,14:13,Classic Anthem
-2027-01-01,Windsor,14:13,Eyed
-2027-01-01,Windsor,14:13,It's Hard To Know
-2027-01-01,Windsor,14:13,Joe Cotton
-2027-01-01,Windsor,14:13,Kado Sacree
-2027-01-01,Windsor,14:13,Kalif d'Airy
-2027-01-01,Windsor,14:13,Kepler's Law
-2027-01-01,Windsor,14:13,Le Tiep's Sacre
-2027-01-01,Windsor,14:13,Nardaran
-2027-01-01,Windsor,14:13,The Four Sixes
-2027-01-01,Windsor,14:13,Woodland Park
-2027-01-01,Windsor,14:48,Indannya
-2027-01-01,Windsor,14:48,Iris Emery
-2027-01-01,Windsor,14:48,Jollie Dame
-2027-01-01,Windsor,14:48,Kaydence
-2027-01-01,Windsor,14:48,Lets Go To Vegas
-2027-01-01,Windsor,14:48,Milady du Breuil
-2027-01-01,Windsor,14:48,Miss Carbo
-2027-01-01,Windsor,14:48,Pismo Beach
-2027-01-01,Windsor,14:48,Roxy Russet
-2027-01-01,Windsor,15:23,Call Your Bluff
-2027-01-01,Windsor,15:23,Felton Bellevue
-2027-01-01,Windsor,15:23,Le Galli Bier
-2027-01-01,Windsor,15:23,Lily Grace
-2027-01-01,Windsor,15:23,Rubys Legacy
-2027-01-01,Windsor,15:23,Skin Full
-2027-01-01,Windsor,15:23,Three Zambezi's
-2027-01-01,Windsor,15:23,Voleur de Terres
 2027-01-02,Ayr,12:20,Angela's Rose
 2027-01-02,Ayr,12:20,Blofeld
 2027-01-02,Ayr,12:20,Hackley Bay
@@ -983,3 +456,171 @@ Date,Course,Time,Horse
 2027-01-02,Wolverhampton (AW),17:15,Punchbowl Flyer
 2027-01-02,Wolverhampton (AW),17:15,Roy Lane
 2027-01-02,Wolverhampton (AW),17:15,Walking On Clouds
+2027-01-03,Fairyhouse,12:10,Always Working
+2027-01-03,Fairyhouse,12:10,Amaretto Sour
+2027-01-03,Fairyhouse,12:10,Any News For Me
+2027-01-03,Fairyhouse,12:10,Augustus John
+2027-01-03,Fairyhouse,12:10,Ballyvallagh
+2027-01-03,Fairyhouse,12:10,Banada Breeze
+2027-01-03,Fairyhouse,12:10,Brootally
+2027-01-03,Fairyhouse,12:10,Conductor Of War
+2027-01-03,Fairyhouse,12:10,Deja Bleu
+2027-01-03,Fairyhouse,12:10,Global Submission
+2027-01-03,Fairyhouse,12:10,Herecomesmybaby
+2027-01-03,Fairyhouse,12:10,Kims Word
+2027-01-03,Fairyhouse,12:10,Menethil
+2027-01-03,Fairyhouse,12:10,Minella Superior
+2027-01-03,Fairyhouse,12:10,Passenger
+2027-01-03,Fairyhouse,12:10,Prince Des Monts
+2027-01-03,Fairyhouse,12:10,Star Of Tara
+2027-01-03,Fairyhouse,12:10,The Irish Avatar
+2027-01-03,Fairyhouse,12:10,Time Well Chosen
+2027-01-03,Fairyhouse,12:10,West To Capri
+2027-01-03,Fairyhouse,12:40,Backinbusiness
+2027-01-03,Fairyhouse,12:40,Chairmanforlife
+2027-01-03,Fairyhouse,12:40,Dschingis Dragon
+2027-01-03,Fairyhouse,12:40,Elbow Lane
+2027-01-03,Fairyhouse,12:40,Liceo
+2027-01-03,Fairyhouse,12:40,Marine Tycoon
+2027-01-03,Fairyhouse,12:40,Midfield Magic
+2027-01-03,Fairyhouse,12:40,Must Meet Cecil
+2027-01-03,Fairyhouse,12:40,Shesakindofmagic
+2027-01-03,Fairyhouse,12:40,Sky And Sand
+2027-01-03,Fairyhouse,12:40,Smithfield
+2027-01-03,Fairyhouse,12:40,Spanish Agent
+2027-01-03,Fairyhouse,12:40,Telnobody
+2027-01-03,Fairyhouse,12:40,Yolanda's Star
+2027-01-03,Fairyhouse,13:10,Alliteration
+2027-01-03,Fairyhouse,13:10,Brosna Shine
+2027-01-03,Fairyhouse,13:10,Clovelly Charm
+2027-01-03,Fairyhouse,13:10,La Valserine
+2027-01-03,Fairyhouse,13:10,Nikita Winner
+2027-01-03,Fairyhouse,13:10,Pink Sheet Pony
+2027-01-03,Fairyhouse,13:40,A Year Older
+2027-01-03,Fairyhouse,13:40,Grandy Lane
+2027-01-03,Fairyhouse,13:40,Magic Day
+2027-01-03,Fairyhouse,13:40,Mount Shenshan
+2027-01-03,Fairyhouse,13:40,Scotty Joe
+2027-01-03,Fairyhouse,13:40,Smackwater Jack
+2027-01-03,Fairyhouse,13:40,The Miracle Man
+2027-01-03,Fairyhouse,13:40,The Rebel Fox
+2027-01-03,Fairyhouse,13:40,Warmer Days Ahead
+2027-01-03,Fairyhouse,14:15,Ballyadam Star
+2027-01-03,Fairyhouse,14:15,Champ Du Charmil
+2027-01-03,Fairyhouse,14:15,Garrylough
+2027-01-03,Fairyhouse,14:15,Gusserane
+2027-01-03,Fairyhouse,14:15,Hoja Lux
+2027-01-03,Fairyhouse,14:15,Leevancleef Jersey
+2027-01-03,Fairyhouse,14:15,Oh Sugar Pie
+2027-01-03,Fairyhouse,14:15,Paddy Vega
+2027-01-03,Fairyhouse,14:15,Rain Again
+2027-01-03,Fairyhouse,14:45,Cruisin Susan
+2027-01-03,Fairyhouse,14:45,Dinoblue
+2027-01-03,Fairyhouse,14:45,Kilbarry Saint
+2027-01-03,Fairyhouse,14:45,Only By Night
+2027-01-03,Fairyhouse,14:45,Rockstown Girl
+2027-01-03,Fairyhouse,14:45,The Big Westerner
+2027-01-03,Fairyhouse,14:45,Workinonadream
+2027-01-03,Fairyhouse,15:15,Bertutea
+2027-01-03,Fairyhouse,15:15,Classical Creek
+2027-01-03,Fairyhouse,15:15,Gameofinches
+2027-01-03,Fairyhouse,15:15,I Can Find Em
+2027-01-03,Fairyhouse,15:15,Laurets d'Estruval
+2027-01-03,Fairyhouse,15:15,Mojoe
+2027-01-03,Fairyhouse,15:15,Saint Baco
+2027-01-03,Fairyhouse,15:15,Thedeviluno
+2027-01-03,Fakenham,12:20,Edgewell
+2027-01-03,Fakenham,12:20,Lord Roco
+2027-01-03,Fakenham,12:20,Stay Hopeful
+2027-01-03,Fakenham,12:50,Another Vega
+2027-01-03,Fakenham,12:50,Indigo Sky
+2027-01-03,Fakenham,12:50,Mystical Mabel
+2027-01-03,Fakenham,12:50,Palma Springs
+2027-01-03,Fakenham,12:50,Prophetess Miriam
+2027-01-03,Fakenham,12:50,Zaraquelle
+2027-01-03,Fakenham,13:20,Breezethroughlife
+2027-01-03,Fakenham,13:20,Golly Gosh
+2027-01-03,Fakenham,13:20,Le Galli Bier
+2027-01-03,Fakenham,13:20,Lunar Ocean
+2027-01-03,Fakenham,13:20,Wakey Wakey Man
+2027-01-03,Fakenham,13:50,Back In Stock
+2027-01-03,Fakenham,13:50,Clondaw Fame
+2027-01-03,Fakenham,13:50,Cosmic Girl
+2027-01-03,Fakenham,13:50,Diamond Ali
+2027-01-03,Fakenham,13:50,Green Heritage
+2027-01-03,Fakenham,13:50,In The Post
+2027-01-03,Fakenham,13:50,Lady Kameko
+2027-01-03,Fakenham,13:50,Mick The Yank
+2027-01-03,Fakenham,13:50,Rene's Ocean
+2027-01-03,Fakenham,13:50,Sudu
+2027-01-03,Fakenham,13:50,Westbrooke Boy
+2027-01-03,Fakenham,14:25,Alibey
+2027-01-03,Fakenham,14:25,Carrigane
+2027-01-03,Fakenham,14:25,La Trinite
+2027-01-03,Fakenham,14:25,Lord du Gouet
+2027-01-03,Fakenham,14:55,Fleur de Gris
+2027-01-03,Fakenham,14:55,Go Jackie
+2027-01-03,Fakenham,14:55,Katie's Getaway
+2027-01-03,Fakenham,14:55,Misses Woo
+2027-01-03,Fakenham,14:55,Sassy River
+2027-01-03,Fakenham,14:55,Why So No
+2027-01-03,Fakenham,15:25,Barton Snow
+2027-01-03,Fakenham,15:25,Boley Bob
+2027-01-03,Fakenham,15:25,Cartesien
+2027-01-03,Fakenham,15:25,Golden Son
+2027-01-03,Fakenham,15:25,Gracchus de Balme
+2027-01-03,Fakenham,15:25,No Risk des Flos
+2027-01-03,Fakenham,15:25,Snipe
+2027-01-03,Fakenham,15:25,Theformismighty
+2027-01-03,Plumpton,12:30,Advertorial
+2027-01-03,Plumpton,12:30,Due To Henry
+2027-01-03,Plumpton,12:30,Invigorated
+2027-01-03,Plumpton,12:30,Jerry The Dreamer
+2027-01-03,Plumpton,12:30,Marnier
+2027-01-03,Plumpton,12:30,Minella Tornado
+2027-01-03,Plumpton,12:30,Monrocco Moonlight
+2027-01-03,Plumpton,12:30,Peterman
+2027-01-03,Plumpton,12:30,Talladale
+2027-01-03,Plumpton,12:30,Turpin
+2027-01-03,Plumpton,13:00,Fine Tuning
+2027-01-03,Plumpton,13:00,Mint Approved
+2027-01-03,Plumpton,13:00,Music Song
+2027-01-03,Plumpton,13:00,Valiant Soldier
+2027-01-03,Plumpton,13:00,Well This Won't Do
+2027-01-03,Plumpton,13:30,Bread And Butter
+2027-01-03,Plumpton,13:30,Chief Sunday
+2027-01-03,Plumpton,13:30,County Champs
+2027-01-03,Plumpton,13:30,Eliza Dolittle
+2027-01-03,Plumpton,13:30,Ephyra
+2027-01-03,Plumpton,13:30,Kenny's Jewel
+2027-01-03,Plumpton,13:30,Market House
+2027-01-03,Plumpton,13:30,This Sway
+2027-01-03,Plumpton,14:03,Alien Storm
+2027-01-03,Plumpton,14:03,Amirite
+2027-01-03,Plumpton,14:03,Kitty's Light
+2027-01-03,Plumpton,14:03,Livin On Luco
+2027-01-03,Plumpton,14:03,Rivers Corner
+2027-01-03,Plumpton,14:03,Saladins Son
+2027-01-03,Plumpton,14:03,Transmission
+2027-01-03,Plumpton,14:03,Ventura Highway
+2027-01-03,Plumpton,14:35,Everyonesgame
+2027-01-03,Plumpton,14:35,Gowel Road
+2027-01-03,Plumpton,14:35,Grand Conqueror
+2027-01-03,Plumpton,14:35,Jalisco Star
+2027-01-03,Plumpton,14:35,Kingston Queen
+2027-01-03,Plumpton,14:35,Park Princess
+2027-01-03,Plumpton,14:35,Walden
+2027-01-03,Plumpton,15:05,Brulure Noire
+2027-01-03,Plumpton,15:05,Dangerous Touch
+2027-01-03,Plumpton,15:05,Escort'kheops
+2027-01-03,Plumpton,15:05,Lasko des Obeaux
+2027-01-03,Plumpton,15:05,Low Expectations
+2027-01-03,Plumpton,15:05,Sea Thrift
+2027-01-03,Plumpton,15:05,Ventara
+2027-01-03,Plumpton,15:35,Answer That
+2027-01-03,Plumpton,15:35,Dodging The Bullet
+2027-01-03,Plumpton,15:35,Dotties Star
+2027-01-03,Plumpton,15:35,Kingston Bresil
+2027-01-03,Plumpton,15:35,Orchard
+2027-01-03,Plumpton,15:35,Pacman
+2027-01-03,Plumpton,15:35,Tommy Dillion
